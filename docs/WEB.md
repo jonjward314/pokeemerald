@@ -187,7 +187,9 @@ straight into their game, even when everyone signs in with the same email.
 
 When one device is passed around, tick **Shared device: ask who's playing
 every time** (in the picker, or under **More**). That is remembered on that
-device only, and it then opens to **Who's playing?** every time. Another way
+device only, and it then opens to **Who's playing?** every time. A shared
+device leaves the sign-in's own player (the parent's game) off the list;
+untick the box to see it again. Another way
 is to mark the sign-in as a *picker* (shared) login on the admin page
 (`/admin`), which does the same on every device. A sign-in with only one player skips the question.
 

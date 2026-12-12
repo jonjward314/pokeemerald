@@ -4,8 +4,9 @@
 // More > Switch or add player. Once a sign-in has more than one player, each device
 // remembers who last played on it and opens straight into their game (so a
 // kid's own tablet just works). A device marked "Shared device" (checkbox in
-// the picker and in More), and sign-ins the admin marked as shared "picker"
-// accounts, ask on every visit instead; a reload in the same tab remembers.
+// the picker and in More) asks on every visit and leaves the login's own
+// player off the list. Sign-ins the admin marked as shared "picker" accounts
+// also ask on every visit. A reload in the same tab remembers the choice.
 
 const SESSION_KEY = 'pokeemerald.profile';
 const LAST_KEY = 'pokeemerald.profile.last';
@@ -28,7 +29,10 @@ export function bindSharedDeviceToggles() {
     box.checked = isSharedDevice();
     if (box.dataset.bound) continue;
     box.dataset.bound = '1';
-    box.addEventListener('change', () => setSharedDevice(box.checked));
+    box.addEventListener('change', () => {
+      setSharedDevice(box.checked);
+      document.dispatchEvent(new Event('shared-device-change'));
+    });
   }
 }
 
@@ -118,7 +122,10 @@ function showPicker(profiles, onPick) {
   let current = profiles;
 
   function render() {
-    list.replaceChildren(...current.map((profile) => {
+    // A shared device leaves out the login's own player (the parent's game),
+    // so kids only see each other. Untick "Shared device" to get it back.
+    const shown = isSharedDevice() ? current.filter((p) => p.id !== 'main') : current;
+    list.replaceChildren(...shown.map((profile) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'player-button';
@@ -149,6 +156,7 @@ function showPicker(profiles, onPick) {
   });
 
   bindSharedDeviceToggles();
+  document.addEventListener('shared-device-change', render);
   render();
   root.hidden = false;
   (list.querySelector('.last') || list.querySelector('button'))?.focus();

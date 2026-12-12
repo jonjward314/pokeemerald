@@ -7,6 +7,7 @@
 // email inside it.
 
 export { LinkCable } from './link.js';
+export { Presence } from './presence.js';
 
 const FLASH_SIZE = 128 * 1024;
 const LINK_CABLES = 3;
@@ -79,6 +80,17 @@ async function handleApi(request, env, url) {
     if (env.DEV_PLAYER_EMAIL && url.searchParams.get('name')) name = url.searchParams.get('name').slice(0, 20);
     headers.set('X-Player-Name', name);
     const stub = env.LINK.get(env.LINK.idFromName(`cable-${cable}`));
+    return stub.fetch(new Request(request, { headers }));
+  }
+
+  if (url.pathname === '/api/presence') {
+    // Other players walking around the map; see worker/presence.js.
+    if (request.headers.get('Upgrade') !== 'websocket') throw new HttpError(426, 'expected a WebSocket');
+    const headers = new Headers(request.headers);
+    let name = profile.name;
+    if (env.DEV_PLAYER_EMAIL && url.searchParams.get('name')) name = url.searchParams.get('name').slice(0, 20);
+    headers.set('X-Player-Name', name);
+    const stub = env.PRESENCE.get(env.PRESENCE.idFromName('family'));
     return stub.fetch(new Request(request, { headers }));
   }
 

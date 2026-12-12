@@ -177,6 +177,28 @@ To try it locally, run `npx wrangler dev` with `DEV_PLAYER_EMAIL` set in
 `.dev.vars`, and open two windows with `?player=Dad` and `?player=Kid` so the
 names differ.
 
+## Seeing family on the map
+
+Everyone playing at the same time shows up in everyone else's game: anyone on
+the same map appears as a trainer (the rival Brendan or May, on a bike or
+surfing when they are) who walks where that player walks, with their name over
+their head. Up to seven others are shown at once. You walk through them, and
+talking to them does nothing. **More → Show other players** turns it off on
+that device: you are then hidden from others too, and the list under it shows
+who is playing right now.
+
+How it works: `src/wasm_presence.c` reports this game's map, tile, facing and
+bike or surf state each frame, and shows the other players as object events
+with local ids no map uses (0xE0 and up). It leaves the last four object slots
+free for the map's own scripts, and adds only new ones while no script is
+running. `web/presence.js` sends this game's spot to `/api/presence` when it
+changes and queues each other player's steps so their trainer walks the same
+path. The server side is one Durable Object (`worker/presence.js`) that relays
+the spots. It uses WebSocket hibernation, so it sleeps between messages.
+
+To try it locally, use the same `wrangler dev` setup as above and open two or
+three windows with different `?player=` names.
+
 ## Several players on one sign-in
 
 Any sign-in can hold up to 8 players. Open **More → Switch or add player**,

@@ -1,5 +1,6 @@
 import { createGameAudio } from './audio.js';
 import { createLinkCable } from './link.js';
+import { createPresence } from './presence.js';
 import { bindSharedDeviceToggles, choosePlayer, pickerRequested, switchPlayer } from './profiles.js';
 
 const WIDTH = 240;
@@ -85,6 +86,22 @@ const linkCable = createLinkCable({
 if (linkCableSelect) {
   linkCableSelect.value = String(linkCable.cable());
   linkCableSelect.addEventListener('change', () => linkCable.setCable(Number(linkCableSelect.value)));
+}
+
+// Other family players walking around the map (web/presence.js).
+const presenceToggle = document.getElementById('presence-toggle');
+const presenceStatusEl = document.getElementById('presence-status');
+const presence = createPresence({
+  profile: () => profileId,
+  onPlayers: (names) => {
+    if (!presenceStatusEl) return;
+    if (!presence.enabled()) presenceStatusEl.textContent = 'Off. Nobody sees you, and you see nobody.';
+    else presenceStatusEl.textContent = names.length ? `Playing now: ${names.join(', ')}` : 'Nobody else is playing right now.';
+  },
+});
+if (presenceToggle) {
+  presenceToggle.checked = presence.enabled();
+  presenceToggle.addEventListener('change', () => presence.setEnabled(presenceToggle.checked));
 }
 
 const buttons = {
@@ -893,6 +910,7 @@ function refreshFrameImage() {
 function render() {
   instance.exports.WasmRenderFrame();
   ctx.putImageData(image, 0, 0);
+  presence.render();
 }
 
 function copy(src, dst, count, size, fill) {
@@ -1401,6 +1419,7 @@ async function boot(saveBytes) {
   }
   gameAudio.reset();
   linkCable.attach(instance, memory);
+  presence.attach(instance, memory);
   window.pokeemerald = { instance, memory, runFrames };
   if (automate) window.pokeemerald.automation = automationApi();
   refreshViews();
@@ -1445,6 +1464,7 @@ function runFrames(frameCount, keyMask = 0) {
     else writeKeys();
     instance.exports.WasmRunFrame();
     linkCable.afterFrame();
+    presence.afterFrame();
     currentFrame++;
     stepPendingPresses();
   }

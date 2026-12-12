@@ -1,6 +1,6 @@
 import { createGameAudio } from './audio.js';
 import { createLinkCable } from './link.js';
-import { choosePlayer, pickerRequested, switchPlayer } from './profiles.js';
+import { bindSharedDeviceToggles, choosePlayer, pickerRequested, switchPlayer } from './profiles.js';
 
 const WIDTH = 240;
 const HEIGHT = 160;
@@ -1648,6 +1648,7 @@ async function startPlayer() {
   if (switchButton && player.profiles.length) {
     switchButton.closest('.player-control').hidden = false;
     switchButton.addEventListener('click', switchPlayer);
+    bindSharedDeviceToggles();
   }
 }
 

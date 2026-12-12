@@ -3,11 +3,34 @@
 // (worker/index.js, /api/profiles). Any sign-in can add players from
 // More > Switch or add player. Once a sign-in has more than one player, each device
 // remembers who last played on it and opens straight into their game (so a
-// kid's own tablet just works). Sign-ins the admin marked as shared "picker"
-// accounts ask on every visit instead; a reload in the same tab remembers.
+// kid's own tablet just works). A device marked "Shared device" (checkbox in
+// the picker and in More), and sign-ins the admin marked as shared "picker"
+// accounts, ask on every visit instead; a reload in the same tab remembers.
 
 const SESSION_KEY = 'pokeemerald.profile';
 const LAST_KEY = 'pokeemerald.profile.last';
+// Per device, set once: 'shared' means a device the kids pass around, which
+// asks "Who's playing?" every time the game opens (like a shared login).
+const DEVICE_KEY = 'pokeemerald.device';
+
+export function isSharedDevice() {
+  return read(localStorage, DEVICE_KEY) === 'shared';
+}
+
+function setSharedDevice(shared) {
+  write(localStorage, DEVICE_KEY, shared ? 'shared' : null);
+  for (const box of document.querySelectorAll('.shared-device-toggle')) box.checked = shared;
+}
+
+// Wire every "Shared device" checkbox on the page (picker and More menu).
+export function bindSharedDeviceToggles() {
+  for (const box of document.querySelectorAll('.shared-device-toggle')) {
+    box.checked = isSharedDevice();
+    if (box.dataset.bound) continue;
+    box.dataset.bound = '1';
+    box.addEventListener('change', () => setSharedDevice(box.checked));
+  }
+}
 
 function read(storage, key) {
   try { return storage.getItem(key); } catch { return null; }
@@ -52,7 +75,8 @@ export async function choosePlayer({ forcePicker = false } = {}) {
   const found = await fetchProfiles();
   // No family server (plain static hosting): just this player.
   if (!found) return { id: 'main', name: '', profiles: [] };
-  const { picker, profiles } = found;
+  const { profiles } = found;
+  const picker = found.picker || isSharedDevice();
 
   if (!forcePicker) {
     // This tab's choice first; then, unless this is a shared "ask every
@@ -124,6 +148,7 @@ function showPicker(profiles, onPick) {
     }
   });
 
+  bindSharedDeviceToggles();
   render();
   root.hidden = false;
   (list.querySelector('.last') || list.querySelector('button'))?.focus();

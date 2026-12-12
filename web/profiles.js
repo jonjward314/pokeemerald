@@ -1,8 +1,10 @@
 // "Who's playing?": several players on one family sign-in, each with their
 // own save, for kids who share a phone. The list lives on the server
-// (worker/index.js, /api/profiles). Only sign-ins the admin marked as shared
-// "picker" accounts ask; every page visit on one asks who is playing, and a
-// reload in the same tab remembers the answer.
+// (worker/index.js, /api/profiles). Any sign-in can add players from
+// More > Switch or add player. Once a sign-in has more than one player, each device
+// remembers who last played on it and opens straight into their game (so a
+// kid's own tablet just works). Sign-ins the admin marked as shared "picker"
+// accounts ask on every visit instead; a reload in the same tab remembers.
 
 const SESSION_KEY = 'pokeemerald.profile';
 const LAST_KEY = 'pokeemerald.profile.last';
@@ -26,7 +28,7 @@ async function fetchProfiles() {
     if (!res.ok || !(res.headers.get('content-type') || '').includes('application/json')) return null;
     const { picker, profiles } = await res.json();
     if (!Array.isArray(profiles) || !profiles.length) return null;
-    return picker ? profiles : null;
+    return { picker: Boolean(picker), profiles };
   } catch {
     return null;
   }
@@ -47,13 +49,20 @@ async function addProfile(name) {
 // Resolves to { id, name, profiles } once a player is chosen. Without the
 // family server (plain static hosting) it resolves to the only player.
 export async function choosePlayer({ forcePicker = false } = {}) {
-  const profiles = await fetchProfiles();
-  // Not a shared "picker" sign-in (or no family server): just this player.
-  if (!profiles) return { id: 'main', name: '', profiles: [] };
+  const found = await fetchProfiles();
+  // No family server (plain static hosting): just this player.
+  if (!found) return { id: 'main', name: '', profiles: [] };
+  const { picker, profiles } = found;
 
-  const remembered = read(sessionStorage, SESSION_KEY);
-  const chosen = profiles.find((p) => p.id === remembered);
-  if (chosen && !forcePicker) return { ...chosen, profiles };
+  if (!forcePicker) {
+    // This tab's choice first; then, unless this is a shared "ask every
+    // time" login, whoever last played on this device.
+    const remembered = read(sessionStorage, SESSION_KEY) || (picker ? null : read(localStorage, LAST_KEY));
+    const chosen = profiles.find((p) => p.id === remembered);
+    if (chosen) return { ...chosen, profiles };
+    // Only one player and nothing to choose: go straight in.
+    if (!picker && profiles.length === 1) return { ...profiles[0], profiles };
+  }
 
   return new Promise((resolve) => showPicker(profiles, (profile, list) => {
     write(sessionStorage, SESSION_KEY, profile.id);

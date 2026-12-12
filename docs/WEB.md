@@ -185,9 +185,11 @@ their own game, save and house rules, and their own name in the Cable Club.
 Each device remembers who last played on it, so a kid's own tablet opens
 straight into their game, even when everyone signs in with the same email.
 
-When one device is passed around, mark that sign-in as a *picker* (shared)
-login on the admin page (`/admin`): it then asks **Who's playing?** every
-time the game opens. A sign-in with only one player skips the question.
+When one device is passed around, tick **Shared device: ask who's playing
+every time** (in the picker, or under **More**). That is remembered on that
+device only, and it then opens to **Who's playing?** every time. Another way
+is to mark the sign-in as a *picker* (shared) login on the admin page
+(`/admin`), which does the same on every device. A sign-in with only one player skips the question.
 
 On the server, the login's own player keeps its saves under the plain email.
 Each extra player is stored under `email#id`, and the `profiles` table holds

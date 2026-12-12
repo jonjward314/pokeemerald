@@ -481,6 +481,8 @@ html.pc .more[open] summary { background: transparent; }
 .player-error { min-height: 1em; margin: 8px 0 0; color: #ffb3a8; font-size: 13px; }
 .player-note { margin: 4px 0 0; font-size: 12px; opacity: 0.7; }
 .player-control { margin-top: 12px; }
+.device-shared { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-size: 14px; cursor: pointer; }
+.device-shared input { width: 18px; height: 18px; margin: 0; }
 .player-control[hidden] { display: none; }
 .player-control output { color: var(--mint); }
 

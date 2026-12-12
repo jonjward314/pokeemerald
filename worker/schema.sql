@@ -41,3 +41,11 @@ CREATE TABLE IF NOT EXISTS pickers (
   email TEXT PRIMARY KEY,
   added_at INTEGER NOT NULL
 );
+
+-- How each player looks to the others on the map (key from web/avatars.js).
+-- (The Worker also creates this table itself if it is missing.)
+CREATE TABLE IF NOT EXISTS avatars (
+  player TEXT PRIMARY KEY,     -- player key: email or email#id
+  avatar TEXT NOT NULL,
+  updated_at INTEGER NOT NULL
+);

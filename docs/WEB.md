@@ -196,6 +196,13 @@ changes and queues each other player's steps so their trainer walks the same
 path. The server side is one Durable Object (`worker/presence.js`) that relays
 the spots. It uses WebSocket hibernation, so it sleeps between messages.
 
+**More → Your trainer look** picks another trainer to walk as (Hiker, Lass,
+Team Aqua Grunt, ...; list in `web/avatars.js`). It changes the player's own
+character on foot and how the others see them. It is stored per player on the
+server (D1 table `avatars`, `/api/avatar`). On a bike or surfing everyone is
+still Brendan or May, and since other trainers have no running frames, running
+uses their fast-walk frames.
+
 To try it locally, use the same `wrangler dev` setup as above and open two or
 three windows with different `?player=` names.
 

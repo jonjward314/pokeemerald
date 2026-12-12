@@ -85,13 +85,19 @@ enum {
     REMOTE_SCREEN_X,  // centre of the sprite, in GBA screen pixels
     REMOTE_SCREEN_Y,  // top of the sprite
     REMOTE_READY,     // 1 when the object stands still on its spot (send the next one)
+    // Written by the browser.
+    REMOTE_AVATAR,    // OBJ_EVENT_GFX_* the player picked to walk as, 0 for Brendan/May
     REMOTE_FIELDS = 16,
 };
 
 static s16 sSelf[SELF_FIELDS];
+// OBJ_EVENT_GFX_* this player walks as (More > Your look), 0 for Brendan/May.
+static u8 sOwnAvatar;
+static u8 sLastOwnLook;
 static s16 sRemotes[WASM_PRESENCE_MAX_REMOTES][REMOTE_FIELDS];
 
 void WasmRemoveObjectEvent(u8 objectEventId);
+u8 GetPlayerAvatarGraphicsIdByStateIdAndGender(u8 state, u8 gender); // field_player_avatar.c
 
 s16 *WasmPresenceSelf(void)
 {
@@ -106,6 +112,11 @@ s16 *WasmPresenceRemotes(void)
 u32 WasmPresenceMaxRemotes(void)
 {
     return WASM_PRESENCE_MAX_REMOTES;
+}
+
+void WasmPresenceSetOwnAvatar(u32 graphicsId)
+{
+    sOwnAvatar = graphicsId < NUM_OBJ_EVENT_GFX ? graphicsId : 0;
 }
 
 bool8 WasmIsPresenceObjectEvent(const struct ObjectEvent *objectEvent)
@@ -160,6 +171,33 @@ static void UpdateSelf(void)
     }
 }
 
+// A trainer look picked in More (web/avatars.js), used on foot only.
+static bool8 UsesAvatar(const s16 *remote)
+{
+    return remote[REMOTE_FORM] == FORM_NORMAL
+        && remote[REMOTE_AVATAR] > 0 && remote[REMOTE_AVATAR] < NUM_OBJ_EVENT_GFX;
+}
+
+// On foot, the player walks as the trainer they picked. Swaps the sprite
+// whenever it is the plain Brendan/May one (after a map load, getting off a
+// bike, ...) or a picked look that has since changed, never mid-step.
+static void UpdateOwnLook(void)
+{
+    struct ObjectEvent *player = &gObjectEvents[gPlayerAvatar.objectEventId];
+    u8 normal = GetPlayerAvatarGraphicsIdByStateIdAndGender(PLAYER_AVATAR_STATE_NORMAL, gSaveBlock2Ptr->playerGender);
+    u8 wanted = sOwnAvatar ? sOwnAvatar : normal;
+
+    if (!(gPlayerAvatar.flags & PLAYER_AVATAR_FLAG_ON_FOOT) || player->graphicsId == wanted)
+        return;
+    if (player->graphicsId != normal && player->graphicsId != sLastOwnLook)
+        return; // A field move, fishing, watering...: leave the game's own pose.
+    if (ObjectEventIsHeldMovementActive(player) && !player->heldMovementFinished)
+        return;
+    ObjectEventSetGraphicsId(player, wanted);
+    ObjectEventTurn(player, player->facingDirection);
+    sLastOwnLook = wanted;
+}
+
 static u8 GraphicsFor(const s16 *remote)
 {
     bool8 female = remote[REMOTE_GENDER] == FEMALE;
@@ -173,6 +211,8 @@ static u8 GraphicsFor(const s16 *remote)
     case FORM_SURFING:
         return female ? OBJ_EVENT_GFX_RIVAL_MAY_SURFING : OBJ_EVENT_GFX_RIVAL_BRENDAN_SURFING;
     default:
+        if (UsesAvatar(remote))
+            return remote[REMOTE_AVATAR];
         return female ? OBJ_EVENT_GFX_RIVAL_MAY_NORMAL : OBJ_EVENT_GFX_RIVAL_BRENDAN_NORMAL;
     }
 }
@@ -250,8 +290,11 @@ static u8 SpawnRemote(u8 slot, const s16 *remote)
     return objectEventId;
 }
 
-static u8 StepAction(u8 direction, u8 speed)
+static u8 StepAction(u8 direction, u8 speed, bool8 avatar)
 {
+    // Other trainers' sprites have no running frames.
+    if (avatar && speed == SPEED_RUN)
+        speed = SPEED_FAST;
     switch (speed)
     {
     case SPEED_RUN:
@@ -300,7 +343,7 @@ static void MoveRemote(struct ObjectEvent *objectEvent, s16 *remote)
         direction = DIR_NORTH;
 
     if (distance == 1)
-        ObjectEventSetHeldMovement(objectEvent, StepAction(direction, remote[REMOTE_SPEED]));
+        ObjectEventSetHeldMovement(objectEvent, StepAction(direction, remote[REMOTE_SPEED], UsesAvatar(remote)));
     else if (distance == 2 && (dx == 0 || dy == 0))
         ObjectEventSetHeldMovement(objectEvent, GetJump2MovementAction(direction)); // a ledge
     else
@@ -336,6 +379,7 @@ void WasmPresenceUpdate(void)
     if (!InOverworld())
         return;
 
+    UpdateOwnLook();
     RemoveStaleObjects();
     canSpawn = !ArePlayerFieldControlsLocked();
     for (slot = 0; slot < WASM_PRESENCE_MAX_REMOTES; slot++)

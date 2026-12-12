@@ -8,6 +8,7 @@
 
 export { LinkCable } from './link.js';
 export { Presence } from './presence.js';
+import { avatarByKey } from '../web/avatars.js';
 
 const FLASH_SIZE = 128 * 1024;
 const LINK_CABLES = 3;
@@ -83,6 +84,21 @@ async function handleApi(request, env, url) {
     return stub.fetch(new Request(request, { headers }));
   }
 
+  if (url.pathname === '/api/avatar') {
+    // How this player looks to the others on the map (web/avatars.js).
+    if (request.method === 'GET') return json({ avatar: avatarByKey(await avatarFor(env, profile.key)).key });
+    if (request.method === 'PUT') {
+      const body = await request.json().catch(() => ({}));
+      const avatar = avatarByKey(String(body.avatar || ''));
+      await ensureAvatarsTable(env);
+      await env.DB.prepare('INSERT INTO avatars (player, avatar, updated_at) VALUES (?, ?, ?) '
+        + 'ON CONFLICT(player) DO UPDATE SET avatar = excluded.avatar, updated_at = excluded.updated_at')
+        .bind(profile.key, avatar.key, Date.now()).run();
+      return json({ avatar: avatar.key });
+    }
+    throw new HttpError(405, 'method not allowed');
+  }
+
   if (url.pathname === '/api/presence') {
     // Other players walking around the map; see worker/presence.js.
     if (request.headers.get('Upgrade') !== 'websocket') throw new HttpError(426, 'expected a WebSocket');
@@ -90,6 +106,7 @@ async function handleApi(request, env, url) {
     let name = profile.name;
     if (env.DEV_PLAYER_EMAIL && url.searchParams.get('name')) name = url.searchParams.get('name').slice(0, 20);
     headers.set('X-Player-Name', name);
+    headers.set('X-Player-Avatar', String(avatarByKey(await avatarFor(env, profile.key)).gfx));
     const stub = env.PRESENCE.get(env.PRESENCE.idFromName('family'));
     return stub.fetch(new Request(request, { headers }));
   }
@@ -298,6 +315,20 @@ function safeJson(text) {
 // player has id "main" and keeps its saves under the plain email (so saves
 // made before profiles existed stay put); the others are stored under
 // "email#id". Everything keyed by player (saves, save history) uses that key.
+
+let avatarsTableReady = false;
+
+async function ensureAvatarsTable(env) {
+  if (avatarsTableReady) return;
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS avatars (player TEXT PRIMARY KEY, avatar TEXT NOT NULL, updated_at INTEGER NOT NULL)').run();
+  avatarsTableReady = true;
+}
+
+async function avatarFor(env, player) {
+  await ensureAvatarsTable(env);
+  const row = await env.DB.prepare('SELECT avatar FROM avatars WHERE player = ?').bind(player).first();
+  return row ? row.avatar : 'default';
+}
 
 const MAX_PROFILES = 8;
 let profilesTableReady = false;

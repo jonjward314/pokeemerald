@@ -5109,6 +5109,15 @@ static void InitMovementNormal(struct ObjectEvent *objectEvent, struct Sprite *s
 static void StartRunningAnim(struct ObjectEvent *objectEvent, struct Sprite *sprite, u8 direction)
 {
     InitNpcForMovement(objectEvent, sprite, direction, MOVE_SPEED_FAST_1);
+#if WASM
+    // The player can walk as another trainer (src/wasm_presence.c), and only
+    // Brendan and May have running frames.
+    if (sprite->anims != sAnimTable_BrendanMayNormal)
+    {
+        SetStepAnimHandleAlternation(objectEvent, sprite, GetMoveDirectionFastAnimNum(objectEvent->facingDirection));
+        return;
+    }
+#endif
     SetStepAnimHandleAlternation(objectEvent, sprite, GetRunningDirectionAnimNum(objectEvent->facingDirection));
 }
 

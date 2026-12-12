@@ -21,6 +21,7 @@ const REMOTE_SHOWN = 10;
 const REMOTE_SCREEN_X = 11;
 const REMOTE_SCREEN_Y = 12;
 const REMOTE_READY = 13;
+const REMOTE_AVATAR = 14;
 // More queued steps than this and the walker skips to the newest spot.
 const MAX_QUEUE = 6;
 const RETRY_MS = [1000, 3000, 10000, 30000];
@@ -36,6 +37,7 @@ export function createPresence({ profile = () => 'main', onPlayers = () => {} } 
   let pingTimer = null;
   let lastSent = '';
   let enabled = localStorage.getItem(STORAGE_KEY) !== 'off';
+  let ownAvatar = 0;
   // id -> { name, queue: [state], slot }
   const players = new Map();
   let slots = [];
@@ -47,6 +49,7 @@ export function createPresence({ profile = () => 'main', onPlayers = () => {} } 
     memory = mem;
     if (!exports) return;
     maxRemotes = exports.WasmPresenceMaxRemotes();
+    exports.WasmPresenceSetOwnAvatar(ownAvatar);
     slots = new Array(maxRemotes).fill(null);
     for (const player of players.values()) player.slot = -1;
     for (const player of players.values()) assignSlot(player);
@@ -107,9 +110,9 @@ export function createPresence({ profile = () => 'main', onPlayers = () => {} } 
     }
     if (message.t === 'hello') {
       clearPlayers();
-      for (const p of message.players || []) addState(p.id, p.name, p.s);
+      for (const p of message.players || []) addState(p.id, p.name, p.s, p.a);
     } else if (message.t === 'pos') {
-      addState(message.id, message.name, message.s);
+      addState(message.id, message.name, message.s, message.a);
     } else if (message.t === 'leave') {
       const player = players.get(message.id);
       if (player) {
@@ -121,16 +124,17 @@ export function createPresence({ profile = () => 'main', onPlayers = () => {} } 
     }
   }
 
-  function addState(id, name, s) {
+  function addState(id, name, s, avatar = 0) {
     if (!Array.isArray(s) || s.length !== STATE_FIELDS) return;
     let player = players.get(id);
     if (!player) {
-      player = { name: name || 'Player', queue: [], current: null, slot: -1 };
+      player = { name: name || 'Player', avatar: 0, queue: [], current: null, slot: -1 };
       players.set(id, player);
       assignSlot(player);
       report();
     }
     player.name = name || player.name;
+    player.avatar = Number.isInteger(avatar) ? avatar : 0;
     player.queue.push(s);
   }
 
@@ -176,6 +180,7 @@ export function createPresence({ profile = () => 'main', onPlayers = () => {} } 
         continue;
       }
       remotes[base + REMOTE_ACTIVE] = 1;
+      remotes[base + REMOTE_AVATAR] = player.avatar;
       for (let i = 0; i < STATE_FIELDS; i++) remotes[base + 1 + i] = player.current[i];
     }
 
@@ -238,5 +243,18 @@ export function createPresence({ profile = () => 'main', onPlayers = () => {} } 
     else disconnect();
   }
 
-  return { attach, afterFrame, render, setEnabled, enabled: () => enabled };
+  // The trainer this player walks as (web/avatars.js gfx id, 0 = Brendan/May).
+  function setOwnAvatar(gfx) {
+    ownAvatar = gfx | 0;
+    if (exports) exports.WasmPresenceSetOwnAvatar(ownAvatar);
+  }
+
+  // Reconnects so the server picks up a new name or look.
+  function reconnect() {
+    if (!enabled) return;
+    disconnect();
+    connect();
+  }
+
+  return { attach, afterFrame, render, setEnabled, reconnect, setOwnAvatar, enabled: () => enabled };
 }

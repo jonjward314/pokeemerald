@@ -179,13 +179,15 @@ names differ.
 
 ## Several players on one sign-in
 
-Kids sharing one phone can share one family sign-in. On the admin page
-(`/admin`), mark that email as a *picker* login. Each time the game opens on
-it, it asks **Who's playing?**. Tap a name, or type a new one and tap **Add**
-(up to 8). Every player has their own game, save and house rules, and
-their own name in the Cable Club. **More → Switch player** goes back to the
-picker. Ordinary sign-ins (like a parent's own email) skip the picker and go
-straight to their game.
+Any sign-in can hold up to 8 players. Open **More → Switch or add player**,
+type a name and tap **Add**, then tap the name to play. Every player has
+their own game, save and house rules, and their own name in the Cable Club.
+Each device remembers who last played on it, so a kid's own tablet opens
+straight into their game, even when everyone signs in with the same email.
+
+When one device is passed around, mark that sign-in as a *picker* (shared)
+login on the admin page (`/admin`): it then asks **Who's playing?** every
+time the game opens. A sign-in with only one player skips the question.
 
 On the server, the login's own player keeps its saves under the plain email.
 Each extra player is stored under `email#id`, and the `profiles` table holds

@@ -54,8 +54,9 @@ async function handleApi(request, env, url) {
 
   if (url.pathname === '/api/profiles') {
     if (request.method === 'GET') {
-      const picker = await isPicker(env, email);
-      return json({ picker, profiles: picker ? await listProfiles(env, email) : (await listProfiles(env, email)).slice(0, 1) });
+      // Every sign-in can hold several players. "picker" (a shared login the
+      // admin marked) only means the game asks who's playing on every visit.
+      return json({ picker: await isPicker(env, email), profiles: await listProfiles(env, email) });
     }
     if (request.method === 'POST') return addProfile(request, env, email);
     throw new HttpError(405, 'method not allowed');
@@ -278,9 +279,10 @@ function safeJson(text) {
 // ---- Players on one account ("Who's playing?") ----------------------------
 //
 // Kids often share one phone and one family sign-in, so an account can hold
-// up to MAX_PROFILES players, each with their own save. Only sign-ins the
-// admin marks as "picker" accounts (a shared family login) get the picker;
-// everyone else goes straight to their own game. The account's own
+// up to MAX_PROFILES players, each with their own save. Any sign-in can add
+// players (More > Switch or add player). A device remembers who last played on it;
+// sign-ins the admin marks as "picker" accounts (a shared family login) ask
+// "Who's playing?" on every visit instead. The account's own
 // player has id "main" and keeps its saves under the plain email (so saves
 // made before profiles existed stay put); the others are stored under
 // "email#id". Everything keyed by player (saves, save history) uses that key.
@@ -314,7 +316,6 @@ function cleanName(value) {
 }
 
 async function addProfile(request, env, email) {
-  if (!(await isPicker(env, email))) throw new HttpError(403, 'this sign-in has no player picker');
   const body = await request.json().catch(() => ({}));
   const name = cleanName(body.name);
   const profiles = await listProfiles(env, email);
@@ -329,7 +330,7 @@ async function addProfile(request, env, email) {
 // can't send headers). Missing means the account's own player.
 async function requestProfile(request, env, email, url) {
   const id = request.headers.get('X-Profile') || url.searchParams.get('profile') || 'main';
-  const profiles = id === 'main' || await isPicker(env, email) ? await listProfiles(env, email) : [];
+  const profiles = await listProfiles(env, email);
   const profile = profiles.find((p) => p.id === id);
   if (!profile) throw new HttpError(404, 'no such player on this sign-in');
   return { ...profile, key: profileKey(email, profile.id) };

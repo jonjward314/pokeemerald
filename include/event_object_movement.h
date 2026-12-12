@@ -446,4 +446,9 @@ bool32 IsVirtualObjectInvisible(u8 virtualObjId);
 void SetVirtualObjectSpriteAnim(u8 virtualObjId, u8 animNum);
 bool32 IsVirtualObjectAnimating(u8 virtualObjId);
 
+#if WASM
+bool8 WasmIsPresenceObjectEvent(const struct ObjectEvent *objectEvent);
+void WasmRemoveObjectEvent(u8 objectEventId);
+#endif
+
 #endif //GUARD_EVENT_OBJECT_MOVEMENT_H

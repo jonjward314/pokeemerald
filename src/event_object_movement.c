@@ -1396,6 +1396,13 @@ void RemoveObjectEventByLocalIdAndMap(u8 localId, u8 mapNum, u8 mapGroup)
     }
 }
 
+#if WASM
+void WasmRemoveObjectEvent(u8 objectEventId)
+{
+    RemoveObjectEvent(&gObjectEvents[objectEventId]);
+}
+
+#endif
 static void RemoveObjectEventInternal(struct ObjectEvent *objectEvent)
 {
     struct SpriteFrameImage image;
@@ -2374,7 +2381,15 @@ void SetObjectEventDirection(struct ObjectEvent *objectEvent, u8 direction)
 
 static const u8 *GetObjectEventScriptPointerByLocalIdAndMap(u8 localId, u8 mapNum, u8 mapGroup)
 {
+#if WASM
+    // Other players shown on the map (src/wasm_presence.c) have no template.
+    const struct ObjectEventTemplate *template = GetObjectEventTemplateByLocalIdAndMap(localId, mapNum, mapGroup);
+    if (template == NULL)
+        return NULL;
+    return template->script;
+#else
     return GetObjectEventTemplateByLocalIdAndMap(localId, mapNum, mapGroup)->script;
+#endif
 }
 
 const u8 *GetObjectEventScriptPointerByObjectEventId(u8 objectEventId)
@@ -4717,6 +4732,11 @@ static bool8 DoesObjectCollideWithObjectAt(struct ObjectEvent *objectEvent, s16 
     for (i = 0; i < OBJECT_EVENTS_COUNT; i++)
     {
         curObject = &gObjectEvents[i];
+#if WASM
+        // Other players shown on the map (src/wasm_presence.c) block no one.
+        if (WasmIsPresenceObjectEvent(curObject))
+            continue;
+#endif
         if (curObject->active && curObject != objectEvent)
         {
             if ((curObject->currentCoords.x == x && curObject->currentCoords.y == y) || (curObject->previousCoords.x == x && curObject->previousCoords.y == y))

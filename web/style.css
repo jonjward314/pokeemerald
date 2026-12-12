@@ -489,3 +489,23 @@ html.pc .more[open] summary { background: transparent; }
 .trade-evo-control { margin-top: 12px; }
 .trade-evo-list { display: grid; gap: 8px; }
 .trade-evo-list:empty { display: none; }
+
+/* Names over other family players on the map (web/presence.js). */
+.presence-layer {
+  position: absolute;
+  pointer-events: none;
+  overflow: hidden;
+}
+.presence-name {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #000000a0;
+  color: #fff;
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.presence-name[hidden] { display: none; }
+.presence-control { margin-top: 12px; }

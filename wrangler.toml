@@ -32,6 +32,15 @@ class_name = "LinkCable"
 tag = "v1-link-cable"
 new_sqlite_classes = ["LinkCable"]
 
+# Other players walking around the map (worker/presence.js): one object.
+[[durable_objects.bindings]]
+name = "PRESENCE"
+class_name = "Presence"
+
+[[migrations]]
+tag = "v2-presence"
+new_sqlite_classes = ["Presence"]
+
 [vars]
 # From Zero Trust > Settings > Custom pages, e.g. "yourfamily.cloudflareaccess.com".
 ACCESS_TEAM_DOMAIN = "sparkling-mountain-9592.cloudflareaccess.com"

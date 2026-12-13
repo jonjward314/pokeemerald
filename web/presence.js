@@ -6,6 +6,12 @@
 // each one on the same map as a trainer walking where they walk. Their names
 // float above them in a layer over the canvas.
 //
+// Talking to another player's trainer in the game asks them to trade or
+// battle: the game puts the invite in its mailbox (sMail in
+// src/wasm_presence.c), this file sends it through the presence server, and
+// the other game asks its player. A yes moves both games onto their own
+// private link cable (web/link.js) for the Cable Club's normal linkup.
+//
 // "Show other players" in More turns it all off (localStorage
 // pokeemerald.presence = off): this game is then neither shown nor shows
 // anyone.
@@ -22,12 +28,26 @@ const REMOTE_SCREEN_X = 11;
 const REMOTE_SCREEN_Y = 12;
 const REMOTE_READY = 13;
 const REMOTE_AVATAR = 14;
+const MAIL_FIELDS = 16;
+const MAIL_INVITE_OUT = 0;
+const MAIL_INVITE_SLOT = 1;
+const MAIL_INVITE_KIND = 2;
+const MAIL_INVITE_IN = 3;
+const MAIL_INVITE_IN_KIND = 4;
+const MAIL_REPLY_OUT = 5;
+const MAIL_REPLY_ACCEPTED = 6;
+const MAIL_DECLINED = 7;
+const MAIL_FREE = 8;
+// An invite the other game hasn't shown by then is answered "no".
+const INVITE_EXPIRES_MS = 60000;
+// Back walking around, link closed, for this many frames: the private link is done.
+const ROOM_DONE_FRAMES = 120;
 // More queued steps than this and the walker skips to the newest spot.
 const MAX_QUEUE = 6;
 const RETRY_MS = [1000, 3000, 10000, 30000];
 const PING_MS = 25000;
 
-export function createPresence({ profile = () => 'main', onPlayers = () => {} } = {}) {
+export function createPresence({ profile = () => 'main', onPlayers = () => {}, link = null } = {}) {
   let exports = null;
   let memory = null;
   let maxRemotes = 0;
@@ -43,12 +63,20 @@ export function createPresence({ profile = () => 'main', onPlayers = () => {} } 
   let slots = [];
   let layer = null;
   let labels = [];
+  let nameLength = 0;
+  // Invites: the one this game sent, and the one it got.
+  let outgoing = null; // { to, room, answered }
+  let incoming = null; // { from, room, kind, at }
+  let freeFrames = 0;
 
   function attach(instance, mem) {
     exports = instance.exports.WasmPresenceUpdate ? instance.exports : null;
     memory = mem;
     if (!exports) return;
     maxRemotes = exports.WasmPresenceMaxRemotes();
+    nameLength = exports.WasmPresenceNameLength();
+    outgoing = null;
+    incoming = null;
     exports.WasmPresenceSetOwnAvatar(ownAvatar);
     slots = new Array(maxRemotes).fill(null);
     for (const player of players.values()) player.slot = -1;
@@ -113,7 +141,18 @@ export function createPresence({ profile = () => 'main', onPlayers = () => {} } 
       for (const p of message.players || []) addState(p.id, p.name, p.s, p.a);
     } else if (message.t === 'pos') {
       addState(message.id, message.name, message.s, message.a);
+    } else if (message.t === 'invite') {
+      onInvite(message);
+    } else if (message.t === 'reply') {
+      if (outgoing && message.from === outgoing.to) {
+        outgoing.answered = true;
+        if (!message.ok) mail()[MAIL_DECLINED] = 1;
+      }
+    } else if (message.t === 'cancel') {
+      if (incoming && message.from === incoming.from) withdrawIncoming();
     } else if (message.t === 'leave') {
+      if (outgoing && message.id === outgoing.to && !outgoing.answered) mail()[MAIL_DECLINED] = 1;
+      if (incoming && message.id === incoming.from) withdrawIncoming();
       const player = players.get(message.id);
       if (player) {
         if (player.slot >= 0) slots[player.slot] = null;
@@ -128,7 +167,7 @@ export function createPresence({ profile = () => 'main', onPlayers = () => {} } 
     if (!Array.isArray(s) || s.length !== STATE_FIELDS) return;
     let player = players.get(id);
     if (!player) {
-      player = { name: name || 'Player', avatar: 0, queue: [], current: null, slot: -1 };
+      player = { id, name: name || 'Player', avatar: 0, queue: [], current: null, slot: -1, written: null };
       players.set(id, player);
       assignSlot(player);
       report();
@@ -184,7 +223,17 @@ export function createPresence({ profile = () => 'main', onPlayers = () => {} } 
       for (let i = 0; i < STATE_FIELDS; i++) remotes[base + 1 + i] = player.current[i];
     }
 
+    // Names for "Link up with ...?" in the game's own text encoding.
+    for (let slot = 0; slot < maxRemotes; slot++) {
+      const player = slots[slot];
+      if (player && player.written !== player.name) {
+        writeName(exports.WasmPresenceNames() + slot * nameLength, player.name);
+        player.written = player.name;
+      }
+    }
+
     exports.WasmPresenceUpdate();
+    handleMail();
 
     const self = view(exports.WasmPresenceSelf(), SELF_FIELDS);
     if (self[SELF_VALID] && ws && ws.readyState === WebSocket.OPEN) {
@@ -194,6 +243,78 @@ export function createPresence({ profile = () => 'main', onPlayers = () => {} } 
         lastSent = key;
         ws.send(JSON.stringify({ t: 'pos', s }));
       }
+    }
+  }
+
+  function mail() {
+    return view(exports.WasmPresenceMail(), MAIL_FIELDS);
+  }
+
+  function send(message) {
+    if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(message));
+  }
+
+  function writeName(pointer, name) {
+    const bytes = new Uint8Array(memory.buffer, pointer >>> 0, nameLength);
+    const encoded = encodeName(name).slice(0, nameLength - 1);
+    bytes.set(encoded);
+    bytes[encoded.length] = 0xff;
+  }
+
+  function onInvite(message) {
+    const busy = !exports || incoming || outgoing || (link && link.room()) || mail()[MAIL_INVITE_IN];
+    if (busy || !/^[a-z0-9]{6,16}$/.test(String(message.room || ''))) {
+      send({ t: 'reply', to: message.from, ok: false });
+      return;
+    }
+    incoming = { from: message.from, room: message.room, at: Date.now() };
+    writeName(exports.WasmPresenceInviterName(), message.name || 'Player');
+    const m = mail();
+    m[MAIL_INVITE_IN_KIND] = message.kind | 0;
+    m[MAIL_INVITE_IN] = 1;
+  }
+
+  function withdrawIncoming() {
+    const m = mail();
+    if (m[MAIL_INVITE_IN]) m[MAIL_INVITE_IN] = 0;
+    incoming = null;
+  }
+
+  function handleMail() {
+    const m = mail();
+    if (m[MAIL_INVITE_OUT]) {
+      m[MAIL_INVITE_OUT] = 0;
+      const player = slots[m[MAIL_INVITE_SLOT]];
+      if (player && link && ws && ws.readyState === WebSocket.OPEN) {
+        const room = randomRoom();
+        outgoing = { to: player.id, room, answered: false };
+        link.setRoom(room);
+        send({ t: 'invite', to: player.id, kind: m[MAIL_INVITE_KIND], room });
+      } else {
+        m[MAIL_DECLINED] = 1;
+      }
+    }
+    if (m[MAIL_REPLY_OUT]) {
+      m[MAIL_REPLY_OUT] = 0;
+      if (incoming) {
+        const ok = !!m[MAIL_REPLY_ACCEPTED];
+        send({ t: 'reply', to: incoming.from, ok });
+        if (ok && link) link.setRoom(incoming.room);
+        incoming = null;
+      }
+    }
+    if (incoming && m[MAIL_INVITE_IN] && Date.now() - incoming.at > INVITE_EXPIRES_MS) {
+      send({ t: 'reply', to: incoming.from, ok: false });
+      withdrawIncoming();
+    }
+    // Once both players are back walking around with the link closed, the
+    // private cable is done with.
+    if (m[MAIL_FREE] && !exports.WasmLinkState()) freeFrames++;
+    else freeFrames = 0;
+    if (freeFrames > ROOM_DONE_FRAMES) {
+      if (outgoing && !outgoing.answered) send({ t: 'cancel', to: outgoing.to });
+      outgoing = null;
+      if (link && link.room()) link.setRoom(null);
     }
   }
 
@@ -257,4 +378,27 @@ export function createPresence({ profile = () => 'main', onPlayers = () => {} } 
   }
 
   return { attach, afterFrame, render, setEnabled, reconnect, setOwnAvatar, enabled: () => enabled };
+}
+
+function randomRoom() {
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  return Array.from(bytes, (b) => (b % 36).toString(36)).join('');
+}
+
+// Player names in the game's text encoding (charmap.txt). Anything without a
+// match becomes '?'.
+function encodeName(name) {
+  const out = [];
+  for (const ch of String(name)) {
+    const c = ch.codePointAt(0);
+    if (ch === ' ') out.push(0x00);
+    else if (c >= 0x30 && c <= 0x39) out.push(0xa1 + c - 0x30);
+    else if (c >= 0x41 && c <= 0x5a) out.push(0xbb + c - 0x41);
+    else if (c >= 0x61 && c <= 0x7a) out.push(0xd5 + c - 0x61);
+    else if (ch === '.') out.push(0xad);
+    else if (ch === '-') out.push(0xae);
+    else if (ch === "'" || ch === '\u2019') out.push(0xb4);
+    else out.push(0xac);
+  }
+  return out;
 }

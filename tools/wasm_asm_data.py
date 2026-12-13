@@ -45,6 +45,29 @@ def load_script_command_functions() -> List[str]:
     return functions
 
 
+WASM_VOID_FUNCTIONS: Optional[Set[str]] = None
+
+
+def load_wasm_void_functions() -> Set[str]:
+    """void f(void) functions in src/wasm_*.c, used by WASM-only scripts
+    (data/wasm/) through callnative, which calls them with no arguments."""
+    global WASM_VOID_FUNCTIONS
+    if WASM_VOID_FUNCTIONS is not None:
+        return WASM_VOID_FUNCTIONS
+    pattern = re.compile(r"^void\s+([A-Za-z_]\w*)\s*\(\s*void\s*\)\s*\{", re.MULTILINE)
+    symbols: Set[str] = set()
+    for path in (ROOT / "src").glob("wasm_*.c"):
+        symbols.update(pattern.findall(strip_c_comments(path.read_text(errors="ignore"))))
+    WASM_VOID_FUNCTIONS = symbols
+    return symbols
+
+
+def function_type(symbol: str) -> str:
+    if symbol in load_wasm_void_functions():
+        return f".functype {symbol} () -> ()"
+    return f".functype {symbol} (i32) -> ()"
+
+
 def load_function_symbols() -> Set[str]:
     global FUNCTION_SYMBOLS
     if FUNCTION_SYMBOLS is not None:
@@ -650,7 +673,7 @@ def expand_event_macro(
                 function_symbols = load_function_symbols()
                 for operand in operands:
                     if operand in function_symbols:
-                        out.append(f".functype {operand} (i32) -> ()")
+                        out.append(function_type(operand))
             out.append(f"{directive} " + ", ".join(format_asm_expr(operand, constants, expr_defines) for operand in operands))
             continue
 
@@ -1385,7 +1408,7 @@ def convert(text: str, source: Optional[Path] = None, emit_sizes: bool = True) -
             if symbol in script_command_functions:
                 out.append(f".functype {symbol} (i32) -> (i32)")
             elif symbol in function_symbols:
-                out.append(f".functype {symbol} (i32) -> ()")
+                out.append(function_type(symbol))
         out.append(stripped)
 
     close_label()

@@ -80,7 +80,10 @@ async function handleApi(request, env, url) {
     let name = profile.name;
     if (env.DEV_PLAYER_EMAIL && url.searchParams.get('name')) name = url.searchParams.get('name').slice(0, 20);
     headers.set('X-Player-Name', name);
-    const stub = env.LINK.get(env.LINK.idFromName(`cable-${cable}`));
+    // A private cable for two players who linked up by talking on the map.
+    const room = url.searchParams.get('room') || '';
+    const cableName = /^[a-z0-9]{6,16}$/.test(room) ? `room-${room}` : `cable-${cable}`;
+    const stub = env.LINK.get(env.LINK.idFromName(cableName));
     return stub.fetch(new Request(request, { headers }));
   }
 

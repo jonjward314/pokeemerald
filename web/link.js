@@ -25,6 +25,9 @@ export function createLinkCable({ onStatus = () => {}, profile = () => 'main' } 
   let linkedWith = [];
   let plugIndex = -1;
   let note = '';
+  // A private cable for two players who linked up by talking on the map
+  // (web/presence.js); null means the cable picked under More.
+  let room = null;
 
   function cable() {
     try {
@@ -50,6 +53,18 @@ export function createLinkCable({ onStatus = () => {}, profile = () => 'main' } 
     report();
   }
 
+  function setRoom(value) {
+    if (value === room) return;
+    room = value;
+    if (ws) {
+      const socket = ws;
+      ws = null;
+      socket.close();
+      if (wsWanted) connect();
+    }
+    report();
+  }
+
   function report() {
     let text;
     if (state === LINK_CLOSED && !ws) text = '';
@@ -57,7 +72,8 @@ export function createLinkCable({ onStatus = () => {}, profile = () => 'main' } 
     else if (state === LINK_CONNECTED) text = linkedWith.length ? `Linked with ${linkedWith.join(', ')}` : 'Linked';
     else if (state === LINK_HANDSHAKE) {
       const others = players.filter((_, i) => i !== myIndex());
-      text = others.length ? `Cable ${cable()}: ${others.join(', ')} plugged in` : `Cable ${cable()}: waiting for family…`;
+      const where = room ? 'Private link' : `Cable ${cable()}`;
+      text = others.length ? `${where}: ${others.join(', ')} plugged in` : `${where}: waiting for family…`;
     } else text = `Cable ${cable()}: plugged in`;
     onStatus({ text, active: state !== LINK_CLOSED, cable: cable() });
   }
@@ -69,7 +85,7 @@ export function createLinkCable({ onStatus = () => {}, profile = () => 'main' } 
   function connect() {
     if (ws || !wsWanted) return;
     clearTimeout(retryTimer);
-    const url = new URL(`api/link?cable=${cable()}`, location.href);
+    const url = new URL(room ? `api/link?room=${room}` : `api/link?cable=${cable()}`, location.href);
     if (profile() !== 'main') url.searchParams.set('profile', profile());
     url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
     const devName = new URLSearchParams(location.search).get('player');
@@ -209,5 +225,5 @@ export function createLinkCable({ onStatus = () => {}, profile = () => 'main' } 
   }
 
 
-  return { attach, afterFrame, cable, setCable };
+  return { attach, afterFrame, cable, setCable, setRoom, room: () => room };
 }

@@ -2382,10 +2382,11 @@ void SetObjectEventDirection(struct ObjectEvent *objectEvent, u8 direction)
 static const u8 *GetObjectEventScriptPointerByLocalIdAndMap(u8 localId, u8 mapNum, u8 mapGroup)
 {
 #if WASM
-    // Other players shown on the map (src/wasm_presence.c) have no template.
+    // Other players shown on the map (src/wasm_presence.c) have no template;
+    // talking to one offers a trade or battle.
     const struct ObjectEventTemplate *template = GetObjectEventTemplateByLocalIdAndMap(localId, mapNum, mapGroup);
     if (template == NULL)
-        return NULL;
+        return WasmIsPresenceLocalId(localId) ? WasmPresenceTalkScript() : NULL;
     return template->script;
 #else
     return GetObjectEventTemplateByLocalIdAndMap(localId, mapNum, mapGroup)->script;

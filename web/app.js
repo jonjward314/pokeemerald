@@ -1360,6 +1360,33 @@ function refreshTradeEvolutions() {
 
 moreMenu.addEventListener('toggle', () => { if (moreMenu.open) refreshTradeEvolutions(); });
 
+// ---- Admin teleport: Fly without a Pokémon (src/wasm_teleport.c) ---------
+// Only the admin's own player gets it. Kids sign in with the same email, so
+// the sign-in alone isn't enough: it must also be the login's main player.
+const teleportButton = document.getElementById('teleport');
+const teleportNote = document.getElementById('teleport-note');
+const TELEPORT_HELP = teleportNote?.textContent || '';
+
+async function showTeleportIfAdmin() {
+  if (!teleportButton || profileId !== 'main') return;
+  try {
+    const res = await fetch('api/whoami', { credentials: 'same-origin' });
+    if (!res.ok) return;
+    const me = await res.json();
+    if (me.admin) teleportButton.closest('.teleport-control').hidden = false;
+  } catch { /* no family server: no admin */ }
+}
+
+teleportButton?.addEventListener('click', () => {
+  if (!instance?.exports.WasmTeleport) return;
+  if (instance.exports.WasmTeleport() === 0) {
+    teleportNote.textContent = TELEPORT_HELP;
+    moreMenu.open = false;
+  } else {
+    teleportNote.textContent = 'Close this menu and finish what you are doing in the game (talking, a battle, a menu), then try again while you can walk around.';
+  }
+});
+
 const KEY_LABELS = [
   ['a', 'A'], ['b', 'B'], ['l', 'L'], ['r', 'R'], ['start', 'Start'], ['select', 'Select'],
   ['up', 'Up'], ['down', 'Down'], ['left', 'Left'], ['right', 'Right'],
@@ -1706,7 +1733,7 @@ async function startPlayer() {
   }
 }
 
-startPlayer().then(() => Promise.all([startupSave(), fetchGameRules(), loadAvatar()])).then(async ([saveBytes]) => {
+startPlayer().then(() => Promise.all([startupSave(), fetchGameRules(), loadAvatar(), showTeleportIfAdmin()])).then(async ([saveBytes]) => {
   await boot(saveBytes);
   if (cloudUploadAfterBoot) scheduleCloudUpload(0);
 }).catch((error) => {

@@ -254,6 +254,7 @@ button, summary, label {
 
 .speed-buttons button,
 .utility-controls button,
+.teleport-control button,
 .upload-save {
   min-height: 40px;
   display: grid;
@@ -487,6 +488,10 @@ html.pc .more[open] summary { background: transparent; }
 .player-control output { color: var(--mint); }
 
 .trade-evo-control { margin-top: 12px; }
+.teleport-control { margin-top: 12px; }
+.teleport-control button { width: 100%; margin-top: 8px; }
+.teleport-control[hidden] { display: none; }
+.admin-tag { font-size: 0.75em; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.05em; margin-left: 4px; }
 .trade-evo-list { display: grid; gap: 8px; }
 .trade-evo-list:empty { display: none; }
 

@@ -94,6 +94,7 @@ const presenceToggle = document.getElementById('presence-toggle');
 const presenceStatusEl = document.getElementById('presence-status');
 const presence = createPresence({
   profile: () => profileId,
+  link: linkCable,
   onPlayers: (names) => {
     if (!presenceStatusEl) return;
     if (!presence.enabled()) presenceStatusEl.textContent = 'Off. Nobody sees you, and you see nobody.';

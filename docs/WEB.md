@@ -196,6 +196,17 @@ changes and queues each other player's steps so their trainer walks the same
 path. The server side is one Durable Object (`worker/presence.js`) that relays
 the spots. It uses WebSocket hibernation, so it sleeps between messages.
 
+**Talking to another player** (face their trainer and press A) asks "Link up
+with NAME?" with the Cable Club's own Trade Center / Colosseum menu. After
+saving, the other player's game says "NAME wants to battle! Will you battle?"
+(or trade) as soon as they are free to move. If they say yes and save, both
+games run the Cable Club's normal linkup on a private link cable and walk
+straight into the Colosseum (single battle) or Trade Center; leaving the room
+puts each player back where they stood. A "no", or the other player leaving,
+cancels the waiting player's linkup with "NAME can't link up right now."
+Scripts: `data/wasm/presence_scripts.s` (WASM build only); invites pass
+through `worker/presence.js`; the private cable is `/api/link?room=...`.
+
 **More → Your trainer look** picks another trainer to walk as (Hiker, Lass,
 Team Aqua Grunt, ...; list in `web/avatars.js`). It changes the player's own
 character on foot and how the others see them. It is stored per player on the

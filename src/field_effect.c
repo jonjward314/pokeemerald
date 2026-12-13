@@ -1364,6 +1364,18 @@ void ReturnToFieldFromFlyMapSelect(void)
     gFieldCallback = FieldCallback_UseFly;
 }
 
+#if WASM
+// Admin teleport (src/wasm_teleport.c): the warp is already set from the Fly
+// map. Skip the take-off, which needs a Pokémon, and land like a normal Fly.
+void WasmTeleportFlyIntoMap(void)
+{
+    Overworld_ResetStateAfterFly();
+    WarpIntoMap();
+    SetMainCallback2(CB2_LoadMap);
+    gFieldCallback = FieldCallback_FlyIntoMap;
+}
+#endif
+
 static void FieldCallback_UseFly(void)
 {
     FadeInFromBlack();

@@ -1,6 +1,7 @@
 import { createGameAudio } from './audio.js';
 import { createLinkCable } from './link.js';
 import { createPresence } from './presence.js';
+import { AVATARS, avatarByKey } from './avatars.js';
 import { bindSharedDeviceToggles, choosePlayer, pickerRequested, switchPlayer } from './profiles.js';
 
 const WIDTH = 240;
@@ -99,6 +100,39 @@ const presence = createPresence({
     else presenceStatusEl.textContent = names.length ? `Playing now: ${names.join(', ')}` : 'Nobody else is playing right now.';
   },
 });
+// How this player looks to the others (web/avatars.js), kept on the server.
+const avatarSelect = document.getElementById('avatar-select');
+if (avatarSelect) {
+  for (const avatar of AVATARS) avatarSelect.append(new Option(avatar.name, avatar.key));
+  avatarSelect.addEventListener('change', async () => {
+    try {
+      const res = await fetch('api/avatar', {
+        method: 'PUT',
+        credentials: 'same-origin',
+        headers: profileHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ avatar: avatarSelect.value }),
+      });
+      presence.setOwnAvatar(avatarByKey(avatarSelect.value).gfx);
+      if (res.ok) presence.reconnect();
+    } catch (error) {
+      console.warn('could not save your look', error);
+    }
+  });
+}
+
+async function loadAvatar() {
+  if (!avatarSelect || automate) return;
+  try {
+    const res = await fetch('api/avatar', { cache: 'no-store', credentials: 'same-origin', headers: profileHeaders() });
+    if (res.ok) {
+      avatarSelect.value = (await res.json()).avatar;
+      presence.setOwnAvatar(avatarByKey(avatarSelect.value).gfx);
+    }
+  } catch {
+    // Offline or no server: the list keeps its first entry.
+  }
+}
+
 if (presenceToggle) {
   presenceToggle.checked = presence.enabled();
   presenceToggle.addEventListener('change', () => presence.setEnabled(presenceToggle.checked));
@@ -1672,7 +1706,7 @@ async function startPlayer() {
   }
 }
 
-startPlayer().then(() => Promise.all([startupSave(), fetchGameRules()])).then(async ([saveBytes]) => {
+startPlayer().then(() => Promise.all([startupSave(), fetchGameRules(), loadAvatar()])).then(async ([saveBytes]) => {
   await boot(saveBytes);
   if (cloudUploadAfterBoot) scheduleCloudUpload(0);
 }).catch((error) => {

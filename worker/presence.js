@@ -11,8 +11,9 @@
 //   'ping'  answered with 'pong' without waking the object
 //
 // Messages to a page:
-//   JSON {t:'hello', you, players:[{id, name, s}]}   on connect: everyone else
-//   JSON {t:'pos', id, name, s}                       someone moved
+//   JSON {t:'hello', you, players:[{id, name, a, s}]}   on connect: everyone else
+//   JSON {t:'pos', id, name, a, s}                       someone moved
+// a = the trainer look the player picked (OBJ_EVENT_GFX_* id, 0 = Brendan/May)
 //   JSON {t:'leave', id}                              someone closed the game
 
 const MAX_PLAYERS = 16;
@@ -41,6 +42,7 @@ export class Presence {
     const me = {
       id: crypto.randomUUID().slice(0, 8),
       name: (request.headers.get('X-Player-Name') || 'Player').slice(0, 20),
+      a: Math.max(0, Math.min(255, Number(request.headers.get('X-Player-Avatar')) || 0)),
       s: null,
     };
     this.state.acceptWebSocket(server);
@@ -64,7 +66,7 @@ export class Presence {
     if (!me) return;
     me.s = s;
     ws.serializeAttachment(me);
-    this.broadcast(ws, { t: 'pos', id: me.id, name: me.name, s });
+    this.broadcast(ws, { t: 'pos', id: me.id, name: me.name, a: me.a || 0, s });
   }
 
   webSocketClose(ws) {

@@ -509,3 +509,5 @@ html.pc .more[open] summary { background: transparent; }
 }
 .presence-name[hidden] { display: none; }
 .presence-control { margin-top: 12px; }
+.avatar-pick { display: block; margin-top: 8px; }
+.avatar-pick select { margin-left: 8px; font: inherit; }

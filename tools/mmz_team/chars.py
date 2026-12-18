@@ -46,40 +46,6 @@ VERDAGALE = dict(
 )
 
 
-def verdagale(cv, f, back):
-    up = -1 if f else 0
-    # leaf wings behind
-    for sx, ang in ((-1, 205), (1, -25)):
-        cv.poly(leaf(32 + sx * 5, 27, 26, 7, ang - sx * 6 * f), 'C', soft=3)
-        cv.poly(leaf(32 + sx * 5, 31, 20, 5, ang + sx * 20), 'C', soft=2)
-    # legs and boots
-    for sx in (-1, 1):
-        cv.capsule(32 + sx * 4, 42, 32 + sx * 6, 54, 3.2, 3.0, 'A')
-        cv.poly([(32 + sx * 3, 53), (32 + sx * 9, 53), (32 + sx * 10, 61), (32 + sx * 2, 61)], 'B', soft=2)
-    # torso
-    cv.poly([(24, 27), (40, 27), (37, 44), (27, 44)], 'A', soft=4)
-    if not back:
-        cv.poly([(28, 28), (36, 28), (32, 37)], 'B', soft=2)
-    cv.ellipse(32, 43, 6, 3, 'B')
-    # arms with sabers
-    for sx in (-1, 1):
-        hx, hy = 32 + sx * 13, 41 + up
-        cv.ellipse(32 + sx * 9, 28, 4, 3.5, 'B', shine=0.04)
-        cv.capsule(32 + sx * 9, 29, hx, hy, 2.6, 2.4, 'A')
-        if not back:
-            cv.capsule(hx, hy, hx + sx * 7, hy - 16 + 3 * f, 1.4, 1.0, 'C', shine=0.15)
-        cv.ellipse(hx, hy, 2.3, 2.3, 'B')
-    # head + helmet with swept fins
-    for sx in (-1, 1):
-        cv.poly(leaf(32 + sx * 5, 13, 15, 3.5, -90 + sx * 35), 'A', soft=2)
-    cv.ellipse(32, 18, 9, 9, 'A', shine=0.03)
-    if not back:
-        cv.ellipse(32, 21, 6.5, 5.5, 'D')
-        cv.poly([(26, 23), (38, 23), (36, 27), (28, 27)], 'B', soft=2)
-        cv.dot(32, 13, ACCENT); cv.dot(31, 13, ACCENT); cv.dot(32, 14, ACCENT); cv.dot(31, 14, WHITE)
-        eyes(cv, 31.5, 19, 2.5, 9)
-
-
 # ---------------------------------------------------------------------------
 # CINDERFIST: Fighting/Fire. Stocky crimson brawler with huge gauntlet
 # fists, gold horns and a flame crest.
@@ -94,40 +60,6 @@ CINDERFIST = dict(
            8: (40, 96, 200), 9: (64, 160, 248), 10: (176, 232, 255), 15: (248, 64, 48)},
     category='BLAZEFIST', height=17, weight=1450, color='BODY_COLOR_RED',
 )
-
-
-def cinderfist(cv, f, back):
-    up = -2 if f else 0
-    # flame crest behind head
-    cv.poly([(26, 12), (24, 2 + f), (29, 7), (32, 0 - f), (35, 7), (40, 2 + f), (38, 12)], 'C', soft=2)
-    # legs
-    for sx in (-1, 1):
-        cv.capsule(32 + sx * 6, 44, 32 + sx * 8, 54, 4.2, 4.0, 'D')
-        cv.poly([(32 + sx * 4, 53), (32 + sx * 13, 53), (32 + sx * 13, 61), (32 + sx * 3, 61)], 'A', soft=2)
-    # torso, wide and heavy
-    cv.poly([(19, 26), (45, 26), (41, 46), (23, 46)], 'A', soft=5)
-    if not back:
-        cv.poly([(27, 30), (37, 30), (35, 39), (29, 39)], 'D', soft=2)
-        cv.ellipse(32, 34, 2.5, 2.5, 'C', shine=0.1)
-    cv.capsule(24, 45, 40, 45, 3, 3, 'B')
-    # gauntlet fists with flames
-    for sx in (-1, 1):
-        fx, fy = 32 + sx * 19, 40 + up * (1 if sx < 0 else 0)
-        cv.ellipse(32 + sx * 13, 25, 6.5, 5, 'B', shine=0.05)
-        cv.capsule(32 + sx * 14, 28, fx, fy - 3, 3.5, 3.5, 'D')
-        cv.poly([(fx - 5, fy + 4), (fx, fy + 12 - f * 2), (fx + 5, fy + 4)], 'C', soft=2)
-        cv.ellipse(fx, fy, 7.5, 7, 'A', shine=0.05)
-        cv.capsule(fx - 4, fy - 3, fx + 4, fy - 3, 1.6, 1.6, 'B')
-    # head + gold horns
-    for sx in (-1, 1):
-        cv.poly([(32 + sx * 5, 13), (32 + sx * 15, 6), (32 + sx * 8, 17)], 'B', soft=2)
-    cv.ellipse(32, 17, 9, 8.5, 'A', shine=0.03)
-    if not back:
-        cv.poly([(25, 17), (39, 17), (37, 25), (27, 25)], 'D', soft=2)
-        for sx in (-1, 1):
-            x = int(32 + sx * 3 - (1 if sx < 0 else 0))
-            cv.dot(x, 19, ACCENT); cv.dot(x - sx, 19, ACCENT); cv.dot(x, 20, OUT); cv.dot(x - sx, 20, OUT)
-        cv.dot(31, 23, OUT); cv.dot(32, 23, OUT)
 
 
 # ---------------------------------------------------------------------------
@@ -146,39 +78,6 @@ GLACILANCE = dict(
 )
 
 
-def glacilance(cv, f, back):
-    # lance behind body, from lower left to upper right
-    lx0, ly0, lx1, ly1 = 14, 60, 50, 6 - f
-    cv.capsule(lx0, ly0, lx1, ly1, 1.4, 1.4, 'C')
-    cv.poly([(lx1 - 4, ly1 + 5), (lx1 + 5, ly1 - 6), (lx1 + 4, ly1 + 3)], 'B', soft=2, shine=0.2)
-    cv.poly([(lx1 - 1, ly1 + 1), (lx1 + 10, ly1 - 9 - f), (lx1 + 7, ly1 + 6)], 'B', soft=3, shine=0.2)
-    # fish-tail skirt
-    sw = f
-    cv.poly([(26, 40), (38, 40), (41 + sw, 52), (46 + sw, 61), (34, 56), (30, 56), (18 - sw, 61), (23 - sw, 52)], 'A', soft=4)
-    cv.poly([(29, 44), (35, 44), (34, 55), (30, 55)], 'B', soft=2)
-    # torso
-    cv.poly([(25, 26), (39, 26), (37, 42), (27, 42)], 'A', soft=4)
-    if not back:
-        cv.ellipse(32, 31, 2.5, 2.5, 'C', shine=0.15)
-    # arms: left hand on lance, right on hip
-    cv.ellipse(23, 27, 4, 3.5, 'B', shine=0.05)
-    cv.ellipse(41, 27, 4, 3.5, 'B', shine=0.05)
-    cv.capsule(23, 29, 25, 40, 2.3, 2.1, 'A')
-    cv.capsule(41, 29, 44, 33 - f, 2.3, 2.1, 'A')
-    cv.ellipse(25, 40, 2.4, 2.4, 'B')
-    cv.ellipse(44, 33 - f, 2.4, 2.4, 'B')
-    # head with fins
-    for sx in (-1, 1):
-        cv.poly([(32 + sx * 7, 15), (32 + sx * 16, 9), (32 + sx * 14, 16), (32 + sx * 8, 21)], 'C', soft=2)
-    cv.poly([(29, 11), (32, -1 + f), (35, 11)], 'C', soft=2)
-    cv.ellipse(32, 17, 8.5, 8.5, 'A', shine=0.03)
-    if not back:
-        cv.ellipse(32, 20, 6, 5.5, 'D')
-        cv.dot(32, 13, ACCENT); cv.dot(31, 13, ACCENT); cv.dot(31, 12, WHITE)
-        eyes(cv, 31.5, 18, 2.5, 3)
-        cv.dot(31, 23, 11); cv.dot(32, 23, 11)
-
-
 # ---------------------------------------------------------------------------
 # DUSKUNAI: Ghost/Normal. Hooded shadow ninja with one glowing eye, a long
 # red scarf, a wispy ghost tail instead of legs and a giant shuriken.
@@ -193,45 +92,6 @@ DUSKUNAI = dict(
            8: (40, 72, 160), 9: (72, 120, 224), 10: (152, 192, 248), 15: (96, 248, 120)},
     category='SHINOBI', height=14, weight=280, color='BODY_COLOR_PURPLE',
 )
-
-
-def duskunai(cv, f, back):
-    import math
-    # giant shuriken behind, turns between frames
-    cx, cy = 44, 30
-    for k in range(4):
-        a = math.radians(k * 90 + 45 * f + 20)
-        tip = (cx + math.cos(a) * 17, cy + math.sin(a) * 17)
-        l = (cx + math.cos(a + 1.15) * 5, cy + math.sin(a + 1.15) * 5)
-        r = (cx + math.cos(a - 0.35) * 4, cy + math.sin(a - 0.35) * 4)
-        cv.poly([r, tip, l], 'D', soft=2, shine=0.08)
-    cv.ellipse(cx, cy, 4, 4, 'D')
-    # scarf tail streaming left
-    w = 2 * f
-    cv.poly([(24, 24), (10, 30 - w), (3, 38 - w), (12, 36 - w), (20, 31), (26, 28)], 'C', soft=2)
-    # ghost tail
-    cv.poly([(25, 40), (39, 40), (37, 50), (31, 56), (27 + f, 62), (25, 52)], 'B', soft=4)
-    # torso
-    cv.poly([(24, 26), (40, 26), (38, 42), (26, 42)], 'A', soft=4)
-    cv.capsule(26, 41, 38, 41, 2, 2, 'D')
-    # arms crossed in a ninja pose
-    cv.ellipse(23, 28, 3.6, 3.3, 'A', shine=0.05)
-    cv.ellipse(41, 28, 3.6, 3.3, 'A', shine=0.05)
-    cv.capsule(23, 30, 36, 35 - f, 2.3, 2.1, 'A')
-    cv.capsule(41, 30, 28, 35 - f, 2.3, 2.1, 'A')
-    cv.ellipse(36, 35 - f, 2, 2, 'D'); cv.ellipse(28, 35 - f, 2, 2, 'D')
-    # scarf around neck
-    cv.capsule(25, 25, 39, 25, 3, 3, 'C')
-    # hooded head
-    cv.poly([(24, 20), (32, 5), (40, 20), (38, 24), (26, 24)], 'A', soft=4)
-    cv.ellipse(32, 17, 8, 7.5, 'A', shine=0.03)
-    if not back:
-        cv.poly([(25, 15), (39, 15), (38, 20), (26, 20)], 'D', soft=1, flat=0)
-        for x in range(29, 36):
-            cv.dot(x, 17, OUT)
-        for x in range(30, 34):
-            cv.dot(x, 17, ACCENT)
-        cv.dot(31, 17, WHITE)
 
 
 # ---------------------------------------------------------------------------
@@ -250,42 +110,248 @@ REPLIX = dict(
 )
 
 
+
+def rot(pts, px, py, deg):
+    import math
+    a = math.radians(deg); c, s = math.cos(a), math.sin(a)
+    return [(px + (x - px) * c - (y - py) * s, py + (x - px) * s + (y - py) * c) for x, y in pts]
+
+
+def rp(x, y, px, py, deg):
+    return rot([(x, y)], px, py, deg)[0]
+
+
+# VERDAGALE: proud, graceful, aloof commander. Arms crossed with a saber
+# resting on the shoulder, wings spread high, chin up, half-lidded eyes.
+# Frame 2: wings flare and it sweeps a saber out to the side.
+def verdagale(cv, f, back):
+    for sx in (-1, 1):
+        a = (-50 - 12 * f) if sx > 0 else (230 + 12 * f)
+        cv.poly(leaf(32 + sx * 5, 27, 30, 7.5, a), 'C', soft=3)
+        cv.poly(leaf(32 + sx * 5, 30, 24, 6, a + sx * 22), 'C', soft=3)
+        cv.poly(leaf(32 + sx * 5, 32, 16, 4, a + sx * 44), 'C', soft=2)
+    # long legs, together: a composed stance
+    for sx in (-1, 1):
+        cv.capsule(32 + sx * 3, 42, 32 + sx * 4, 54, 3.0, 2.6, 'A')
+        cv.poly([(32 + sx * 2, 53), (32 + sx * 7, 53), (32 + sx * 8, 61), (32 + sx * 1, 61)], 'B', soft=2)
+    cv.poly([(25, 26), (39, 26), (36, 44), (28, 44)], 'A', soft=4)
+    cv.ellipse(32, 43, 5.5, 2.6, 'B')
+    cv.ellipse(23, 27, 4.2, 3.6, 'B', shine=0.05)
+    cv.ellipse(41, 27, 4.2, 3.6, 'B', shine=0.05)
+    if not back:
+        cv.poly([(28, 27), (36, 27), (32, 34)], 'B', soft=2)
+    if f == 0 or back:
+        # arms folded: saber blade resting up past the left shoulder
+        if not back:
+            cv.capsule(26, 35, 19, 13, 1.3, 0.9, 'C', shine=0.2)
+        cv.capsule(23, 29, 36, 35, 2.5, 2.3, 'A')
+        cv.capsule(41, 29, 27, 34, 2.5, 2.3, 'A')
+        cv.ellipse(26, 35, 2.2, 2.2, 'B')
+        cv.ellipse(37, 35, 2.2, 2.2, 'B')
+    else:
+        cv.capsule(23, 29, 31, 35, 2.5, 2.3, 'A')
+        cv.ellipse(31, 35, 2.2, 2.2, 'B')
+        cv.capsule(41, 29, 49, 37, 2.5, 2.3, 'A')
+        cv.capsule(49, 37, 61, 50, 1.4, 0.9, 'C', shine=0.2)
+        cv.ellipse(49, 37, 2.3, 2.3, 'B')
+    # head held high (one pixel up), swept fins
+    hy = 16
+    for sx in (-1, 1):
+        cv.poly(leaf(32 + sx * 5, hy - 5, 17, 3.5, -90 + sx * 30), 'A', soft=2)
+    cv.ellipse(32, hy, 9, 9, 'A', shine=0.03)
+    if not back:
+        cv.ellipse(32, hy + 3, 6.5, 5.5, 'D')
+        cv.poly([(26, hy + 5), (38, hy + 5), (36, hy + 9), (28, hy + 9)], 'B', soft=2)
+        cv.dot(32, hy - 5, ACCENT); cv.dot(31, hy - 5, ACCENT); cv.dot(31, hy - 4, ACCENT); cv.dot(32, hy - 4, ACCENT); cv.dot(31, hy - 5, WHITE)
+        # half-lidded eyes glancing aside: heavy lid, iris low and outward
+        for x0 in (28, 34):
+            cv.dot(x0, hy + 1, OUT); cv.dot(x0 + 1, hy + 1, OUT); cv.dot(x0 + 2, hy + 1, OUT)
+            cv.dot(x0 + 1, hy + 2, 9); cv.dot(x0 + 2, hy + 2, OUT)
+        # thin, unimpressed mouth hidden by the mask
+
+
+# CINDERFIST: loud, heavy, eager brawler. Wide stance, flaming fists up by
+# its head, a big open grin. Frame 2: it roars and throws a punch at you.
+def cinderfist(cv, f, back):
+    tall = 3 * f
+    cv.poly([(25, 12), (21, 1 - tall), (28, 7), (32, -2 - tall), (36, 7), (43, 1 - tall), (39, 12)], 'C', soft=2)
+    for sx in (-1, 1):
+        cv.capsule(32 + sx * 6, 44, 32 + sx * 11, 54, 4.3, 4.0, 'D')
+        cv.poly([(32 + sx * 7, 53), (32 + sx * 16, 53), (32 + sx * 16, 61), (32 + sx * 6, 61)], 'A', soft=2)
+    cv.poly([(18, 25), (46, 25), (42, 46), (22, 46)], 'A', soft=5)
+    if not back:
+        cv.poly([(27, 30), (37, 30), (35, 39), (29, 39)], 'D', soft=2)
+        cv.ellipse(32, 34, 2.5, 2.5, 'C', shine=0.1)
+    cv.capsule(24, 45, 40, 45, 3, 3, 'B')
+    for sx in (-1, 1):
+        cv.ellipse(32 + sx * 13, 24, 6.5, 5, 'B', shine=0.05)
+
+    def fist(fx, fy, r, flame):
+        cv.poly([(fx - r * 0.7, fy - r * 0.4), (fx - r * 0.3, fy - r - flame), (fx, fy - r * 0.8),
+                 (fx + r * 0.3, fy - r - flame - 2), (fx + r * 0.7, fy - r * 0.4)], 'C', soft=2)
+        cv.ellipse(fx, fy, r, r * 0.92, 'A', shine=0.05)
+        cv.capsule(fx - r * 0.55, fy - r * 0.35, fx + r * 0.55, fy - r * 0.35, 1.6, 1.6, 'B')
+
+    # left fist up in guard
+    cv.capsule(19, 27, 13, 25, 3.5, 3.5, 'D')
+    fist(12, 23, 7, 8 + tall)
+    if f == 0 or back:
+        cv.capsule(45, 27, 51, 25, 3.5, 3.5, 'D')
+        fist(52, 23, 7, 8)
+    for sx in (-1, 1):
+        cv.poly([(32 + sx * 5, 12), (32 + sx * 15, 4 - f), (32 + sx * 8, 16)], 'B', soft=2)
+    cv.ellipse(32, 17, 9, 8.5, 'A', shine=0.03)
+    if not back:
+        cv.poly([(25, 16), (39, 16), (37, 26), (27, 26)], 'D', soft=2)
+        # eager eyes under angry-happy brows
+        for x0, d in ((28, 1), (35, -1)):
+            cv.dot(x0, 17 + (1 if d > 0 else 0), OUT); cv.dot(x0 + d, 17 + (0 if d > 0 else 1), OUT)
+            cv.dot(x0, 19, ACCENT); cv.dot(x0 + d, 19, ACCENT); cv.dot(x0, 20, ACCENT); cv.dot(x0 + d, 20, WHITE)
+        # big open grin (wider when roaring)
+        w = 3 + f
+        for x in range(32 - w, 32 + w):
+            cv.dot(x, 22, WHITE); cv.dot(x, 23, OUT)
+            if f: cv.dot(x, 24, 2)
+        cv.dot(32 - w - 1, 22, OUT); cv.dot(32 + w, 22, OUT)
+    if f and not back:
+        # right fist thrown at the viewer, drawn big and close
+        cv.capsule(45, 27, 41, 38, 4.0, 4.5, 'D')
+        fist(42, 40, 10, 6)
+
+
+# GLACILANCE: playful, elegant tease. Head tilted, a wink and a smile, hand
+# on hip, halberd leaning jauntily. Frame 2: blows a kiss with a little heart.
+def glacilance(cv, f, back):
+    lt = 3 * f
+    lx0, ly0, lx1, ly1 = 10 + lt, 60, 52 - lt, 4
+    cv.capsule(lx0, ly0, lx1, ly1, 1.4, 1.4, 'C')
+    cv.poly([(lx1 - 4, ly1 + 6), (lx1 + 5, ly1 - 5), (lx1 + 4, ly1 + 4)], 'B', soft=2, shine=0.2)
+    cv.poly([(lx1 - 1, ly1 + 2), (lx1 + 10, ly1 - 8), (lx1 + 7, ly1 + 7)], 'B', soft=3, shine=0.2)
+    # fish-tail skirt, hip cocked to one side
+    cv.poly([(27, 40), (39, 40), (43, 52), (48, 61), (35, 56), (31, 56), (19, 60), (24, 51)], 'A', soft=4)
+    cv.poly([(30, 44), (36, 44), (35, 55), (31, 55)], 'B', soft=2)
+    cv.poly([(26, 26), (39, 26), (38, 42), (27, 42)], 'A', soft=4)
+    if not back:
+        cv.ellipse(32.5, 31, 2.5, 2.5, 'C', shine=0.15)
+    cv.ellipse(24, 27, 4, 3.5, 'B', shine=0.05)
+    cv.ellipse(41, 27, 4, 3.5, 'B', shine=0.05)
+    # left hand on the lance
+    cv.capsule(24, 29, 25 + lt * 0.3, 40, 2.3, 2.1, 'A')
+    cv.ellipse(25 + lt * 0.3, 40, 2.4, 2.4, 'B')
+    if f == 0 or back:
+        cv.capsule(41, 29, 45, 35, 2.3, 2.1, 'A')   # hand on hip
+        cv.capsule(45, 35, 40, 39, 2.1, 2.0, 'A')
+        cv.ellipse(40, 39, 2.3, 2.3, 'B')
+    else:
+        cv.capsule(41, 29, 44, 24, 2.3, 2.1, 'A')   # hand raised to blow a kiss
+        cv.ellipse(43, 22, 2.4, 2.4, 'B')
+    # tilted head
+    T = 15 if not back else -8
+    P = (32, 25)
+    for sx in (-1, 1):
+        cv.poly(rot([(32 + sx * 7, 15), (32 + sx * 16, 9), (32 + sx * 14, 16), (32 + sx * 8, 21)], *P, T), 'C', soft=2)
+    cv.poly(rot([(29, 11), (32, -1), (35, 11)], *P, T), 'C', soft=2)
+    hx, hy = rp(32, 17, *P, T)
+    cv.ellipse(hx, hy, 8.5, 8.5, 'A', shine=0.03)
+    if not back:
+        fx, fy = rp(32, 20, *P, T)
+        cv.ellipse(fx, fy, 6, 5.5, 'D')
+        gx, gy = rp(32, 13, *P, T)
+        cv.dot(int(gx), int(gy), ACCENT); cv.dot(int(gx) - 1, int(gy), ACCENT)
+        # right eye open and sparkling, left eye winking (^)
+        ex, ey = rp(34.5, 18, *P, T); ex, ey = int(ex), int(ey)
+        cv.dot(ex, ey, 3); cv.dot(ex, ey + 1, OUT); cv.dot(ex, ey + 2, OUT); cv.dot(ex + 1, ey + 1, 3); cv.dot(ex, ey, WHITE)
+        wx, wy = rp(29, 19, *P, T); wx, wy = int(wx), int(wy)
+        cv.dot(wx - 1, wy + 1, OUT); cv.dot(wx, wy, OUT); cv.dot(wx + 1, wy + 1, OUT)
+        # sly smile
+        mx, my = rp(32, 23, *P, T); mx, my = int(mx), int(my)
+        cv.dot(mx - 1, my, OUT); cv.dot(mx, my + 1, OUT); cv.dot(mx + 1, my + 1, OUT); cv.dot(mx + 2, my, OUT)
+        if f:
+            heart = ['.##.##.',
+                     '#ab#bb#',
+                     '#bbbbb#',
+                     '.#bbb#.',
+                     '..#b#..',
+                     '...#...']
+            for dy, row in enumerate(heart):
+                for dx, ch in enumerate(row):
+                    if ch != '.':
+                        cv.dot(48 + dx, 15 + dy, {'#': OUT, 'a': WHITE, 'b': 10}[ch])
+
+
+# DUSKUNAI: still, ominous assassin. Draped in a dark cloak with the scarf
+# hanging dead straight, head bowed, one glowing slit of an eye.
+# Frame 2: barely moves; the eye flares and the shuriken shifts.
+def duskunai(cv, f, back):
+    import math
+    cx, cy = 45, 24
+    for k in range(4):
+        a = math.radians(k * 90 + 30 + 12 * f)
+        tip = (cx + math.cos(a) * 16, cy + math.sin(a) * 16)
+        l = (cx + math.cos(a + 1.15) * 5, cy + math.sin(a + 1.15) * 5)
+        r = (cx + math.cos(a - 0.35) * 4, cy + math.sin(a - 0.35) * 4)
+        cv.poly([r, tip, l], 'D', soft=2, shine=0.08)
+    cv.ellipse(cx, cy, 3.5, 3.5, 'D')
+    # scarf tail hanging straight down behind
+    cv.poly([(23, 25), (27, 25), (25, 48), (21, 50)], 'C', soft=2)
+    # wispy tail fading out below the cloak
+    cv.poly([(26, 46), (38, 46), (35, 55), (32, 63), (29, 55)], 'B', soft=4)
+    # cloak
+    cv.poly([(24, 25), (40, 25), (44, 48), (36, 46), (32, 50), (28, 46), (20, 48)], 'A', soft=4)
+    if not back:
+        cv.poly([(31, 27), (33, 27), (33, 45), (31, 45)], 'A', soft=1, flat=0)
+    cv.ellipse(24, 27, 4, 3.4, 'A', shine=0.04)
+    cv.ellipse(40, 27, 4, 3.4, 'A', shine=0.04)
+    cv.capsule(25, 24, 39, 24, 3, 3, 'C')
+    # hood, bowed slightly forward
+    cv.poly([(23, 21), (32, 6), (41, 21), (38, 25), (26, 25)], 'A', soft=4)
+    cv.ellipse(32, 18, 8, 7.5, 'A', shine=0.02)
+    if not back:
+        cv.poly([(25, 16), (39, 16), (38, 22), (26, 22)], 'D', soft=1, flat=0)
+        cv.poly([(25, 13), (39, 13), (39, 16), (25, 16)], 'A', soft=1, flat=0)  # brim shadow
+        n = 2 + f
+        for x in range(32 - n, 32 + n):
+            cv.dot(x, 19, ACCENT)
+        cv.dot(31, 19, WHITE)
+        if f:
+            cv.dot(31, 18, ACCENT); cv.dot(32, 18, ACCENT); cv.dot(31, 20, ACCENT); cv.dot(32, 20, ACCENT)
+            cv.dot(28, 19, 10); cv.dot(35, 19, 10)
+
+
+# REPLIX: cold, too-perfect false savior. Perfectly symmetrical, arms held
+# open like a statue, blade wings fanned like a halo, blank level gaze.
+# Frame 2: the wings rise, the core flares and its eyes turn red.
 def replix(cv, f, back):
-    # blade wings: three gold feathers each side
     for sx in (-1, 1):
-        for k, (ln, ang) in enumerate(((24, -60), (22, -30), (17, -5))):
-            a = 180 - ang if sx < 0 else ang
-            a += sx * 4 * f * (k - 1)
-            cv.poly(leaf(32 + sx * 6, 28, ln, 4, a if sx > 0 else a + 0), 'B' if k != 1 else 'A', soft=2)
-    # legs
+        for k, (ln, ang) in enumerate(((26, -75), (24, -48), (20, -22), (15, 2))):
+            a = ang - 6 * f
+            a = 180 - a if sx < 0 else a
+            cv.poly(leaf(32 + sx * 6, 27, ln, 3.6, a), 'B' if k % 2 == 0 else 'A', soft=2)
     for sx in (-1, 1):
-        cv.capsule(32 + sx * 4, 43, 32 + sx * 6, 54, 3.4, 3.2, 'A')
-        cv.poly([(32 + sx * 2, 53), (32 + sx * 10, 53), (32 + sx * 10, 61), (32 + sx * 2, 61)], 'B', soft=2)
-    # torso
+        cv.capsule(32 + sx * 4, 43, 32 + sx * 4.5, 54, 3.3, 3.0, 'A')
+        cv.poly([(32 + sx * 2, 53), (32 + sx * 8, 53), (32 + sx * 8, 61), (32 + sx * 2, 61)], 'B', soft=2)
     cv.poly([(23, 26), (41, 26), (38, 45), (26, 45)], 'A', soft=4, shine=0.03)
     if not back:
         cv.poly([(27, 28), (37, 28), (32, 38)], 'B', soft=2)
-        cv.ellipse(32, 32, 3, 3, 'C', shine=0.2)
+        cv.ellipse(32, 32, 3 + f, 3 + f, 'C', shine=0.2 + 0.25 * f)
     cv.capsule(26, 44, 38, 44, 2.2, 2.2, 'C')
-    # left arm open, right arm cannon pointing forward-down
-    cv.ellipse(22, 27, 4.5, 4, 'B', shine=0.06)
-    cv.ellipse(42, 27, 4.5, 4, 'B', shine=0.06)
-    cv.capsule(22, 29, 18, 40 - f, 2.4, 2.2, 'A')
-    cv.ellipse(18, 40 - f, 2.4, 2.4, 'C')
-    cv.capsule(42, 29, 46, 40, 2.6, 4.2, 'A', shine=0.05)
-    if not back:
-        cv.ellipse(46.5, 41, 3, 2.4, 'C', shine=0.25 if f else 0.05)
-    # head: white helmet with gold V crest
+    for sx in (-1, 1):
+        cv.ellipse(32 + sx * 10, 27, 4.5, 4, 'B', shine=0.06)
+        cv.capsule(32 + sx * 11, 29, 32 + sx * 16, 38 - f, 2.4, 2.2, 'A')
+        cv.ellipse(32 + sx * 17, 39 - f, 2.6, 2.2, 'A', shine=0.1)   # open palms
     cv.ellipse(32, 17, 9, 9, 'A', shine=0.05)
     for sx in (-1, 1):
         cv.poly([(32, 13), (32 + sx * 11, 3), (32 + sx * 4, 14)], 'B', soft=2)
     if not back:
         cv.ellipse(32, 20, 6.5, 5.5, 'D')
         cv.poly([(29, 10), (35, 10), (32, 15)], 'B', soft=1)
-        cv.dot(32, 11, ACCENT); cv.dot(31, 11, ACCENT); cv.dot(31, 12, ACCENT); cv.dot(32, 12, ACCENT); cv.dot(31, 11, WHITE)
-        eyes(cv, 31.5, 19, 2.5, 9)
-        cv.dot(31, 23, 11); cv.dot(32, 23, 11)
-
+        cv.dot(31, 11, ACCENT); cv.dot(32, 11, ACCENT); cv.dot(31, 12, ACCENT); cv.dot(32, 12, ACCENT)
+        # blank, level eyes with no shine (red in frame 2)
+        col = ACCENT if f else 9
+        for x0 in (28, 34):
+            cv.dot(x0, 19, OUT); cv.dot(x0 + 1, 19, OUT); cv.dot(x0 + 2, 19, OUT)
+            cv.dot(x0, 20, col); cv.dot(x0 + 1, 20, col); cv.dot(x0 + 2, 20, col)
+        cv.dot(31, 23, 11); cv.dot(32, 23, 11); cv.dot(33, 23, 11)
 
 DESIGNS = {
     'verdagale': (verdagale, VERDAGALE),

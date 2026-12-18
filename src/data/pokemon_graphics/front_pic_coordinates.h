@@ -257,7 +257,7 @@ const struct MonCoords gMonFrontPicCoords[] =
     [SPECIES_HO_OH]       = { .size = MON_COORDS_SIZE(64, 64), .y_offset =  0 },
     [SPECIES_CELEBI]      = { .size = MON_COORDS_SIZE(40, 40), .y_offset = 14 },
     [SPECIES_OBSIDILLO]   = { .size = MON_COORDS_SIZE(64, 40), .y_offset =  5 },
-    [SPECIES_ZEROID]      = { .size = MON_COORDS_SIZE(48, 64), .y_offset =  2 },
+    [SPECIES_ZEROID]      = { .size = MON_COORDS_SIZE(64, 64), .y_offset =  2 },
     [SPECIES_VERDAGALE] = { .size = MON_COORDS_SIZE(64, 64), .y_offset =  1 },
     [SPECIES_CINDERFIST] = { .size = MON_COORDS_SIZE(64, 64), .y_offset =  1 },
     [SPECIES_GLACILANCE] = { .size = MON_COORDS_SIZE(64, 64), .y_offset =  1 },

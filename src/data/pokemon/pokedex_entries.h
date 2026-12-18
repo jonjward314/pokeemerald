@@ -4643,4 +4643,88 @@ const struct PokedexEntry gPokedexEntries[] =
         .trainerScale = 290,
         .trainerOffset = 2,
     },
+
+    [NATIONAL_DEX_OBSIDILLO] =
+    {
+        .categoryName = _("GLASS SHELL"),
+        .height = 5,
+        .weight = 185,
+        .description = gObsidilloPokedexText,
+        .pokemonScale = 412,
+        .pokemonOffset = 18,
+        .trainerScale = 256,
+        .trainerOffset = 0,
+    },
+
+    [NATIONAL_DEX_ZEROID] =
+    {
+        .categoryName = _("SABER"),
+        .height = 15,
+        .weight = 1050,
+        .description = gZeroidPokedexText,
+        .pokemonScale = 256,
+        .pokemonOffset = 0,
+        .trainerScale = 290,
+        .trainerOffset = 1,
+    },
+
+    [NATIONAL_DEX_VERDAGALE] =
+    {
+        .categoryName = _("TEMPEST"),
+        .height = 16,
+        .weight = 420,
+        .description = gVerdagalePokedexText,
+        .pokemonScale = 256,
+        .pokemonOffset = 0,
+        .trainerScale = 290,
+        .trainerOffset = 1,
+    },
+
+    [NATIONAL_DEX_CINDERFIST] =
+    {
+        .categoryName = _("BLAZEFIST"),
+        .height = 17,
+        .weight = 1450,
+        .description = gCinderfistPokedexText,
+        .pokemonScale = 256,
+        .pokemonOffset = 0,
+        .trainerScale = 290,
+        .trainerOffset = 1,
+    },
+
+    [NATIONAL_DEX_GLACILANCE] =
+    {
+        .categoryName = _("HALBERD"),
+        .height = 16,
+        .weight = 520,
+        .description = gGlacilancePokedexText,
+        .pokemonScale = 256,
+        .pokemonOffset = 0,
+        .trainerScale = 290,
+        .trainerOffset = 1,
+    },
+
+    [NATIONAL_DEX_DUSKUNAI] =
+    {
+        .categoryName = _("SHINOBI"),
+        .height = 14,
+        .weight = 280,
+        .description = gDuskunaiPokedexText,
+        .pokemonScale = 256,
+        .pokemonOffset = 0,
+        .trainerScale = 290,
+        .trainerOffset = 1,
+    },
+
+    [NATIONAL_DEX_REPLIX] =
+    {
+        .categoryName = _("REPLICA"),
+        .height = 18,
+        .weight = 1150,
+        .description = gReplixPokedexText,
+        .pokemonScale = 256,
+        .pokemonOffset = 0,
+        .trainerScale = 290,
+        .trainerOffset = 1,
+    },
 };

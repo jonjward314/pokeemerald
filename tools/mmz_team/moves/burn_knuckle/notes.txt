@@ -1,0 +1,10 @@
+Burn Knuckle   /   Signature   /   Heavy
+
+impact.png (32 x 32, 3 frames)
+
+Land the fist and shake once as the impact flares.
+
+impact — 3 game frames per cel
+60 game frames per second. Read each sheet from top to bottom.
+
+1536 bytes of uncompressed 4bpp tiles for the supplied sheets.

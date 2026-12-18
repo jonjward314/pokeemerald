@@ -1,0 +1,12 @@
+Nova Cannon   /   Signature   /   Blinding
+
+charge_orb.png (32 x 32, 3 frames)
+blast.png (32 x 32, 2 frames)
+
+Gather the gold orb at the buster, then fire. Expand the white-gold burst once at impact.
+
+charge_orb — 4 game frames per cel
+blast — 3 game frames per cel
+60 game frames per second. Read each sheet from top to bottom.
+
+2560 bytes of uncompressed 4bpp tiles for the supplied sheets.

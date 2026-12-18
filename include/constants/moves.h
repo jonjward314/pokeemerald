@@ -357,7 +357,35 @@
 #define MOVE_DOOM_DESIRE 353
 #define MOVE_PSYCHO_BOOST 354
 
-#define MOVES_COUNT 355
+// New moves for Zeroid
+#define MOVE_SABER_SLASH 355
+#define MOVE_BUSTER_SHOT 356
+#define MOVE_DASH_STRIKE 357
+#define MOVE_SABER_COMBO 358
+#define MOVE_RISING_SLASH 359
+#define MOVE_SHIELD_BOOM 360
+#define MOVE_CHARGE_SLASH 361
+
+// New moves for the Mega Man Zero-inspired team
+#define MOVE_GALE_SABER 362
+#define MOVE_LEAF_TEMPEST 363
+#define MOVE_BURN_KNUCKLE 364
+#define MOVE_MAGMA_CANNON 365
+#define MOVE_FROST_LANCE 366
+#define MOVE_TIDAL_SPIRAL 367
+#define MOVE_SHURIKEN 368
+#define MOVE_SHADOW_STEP 369
+#define MOVE_MIRROR_BEAM 370
+#define MOVE_NOVA_CANNON 371
+#define MOVE_STORM_SEVER 372
+#define MOVE_INFERNO_FIST 373
+#define MOVE_FROZEN_TIDE 374
+#define MOVE_VOID_STRIKE 375
+#define MOVE_SERAPH_RAY 376
+#define MOVE_DRAGON_SABER 377
+
+
+#define MOVES_COUNT 378
 
 // Used for checks for moves affected by Disable, Mimic, etc.
 #define MOVE_UNAVAILABLE 0xFFFF

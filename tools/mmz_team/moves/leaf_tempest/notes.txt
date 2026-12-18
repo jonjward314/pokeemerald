@@ -1,0 +1,12 @@
+Leaf Tempest   /   Signature   /   Razor sharp
+
+leaf.png (16 x 16, 2 frames)
+swirl.png (32 x 32, 4 frames)
+
+Loop a vortex around the target. Send staggered pairs of leaves along the outer edge.
+
+leaf — 3 game frames per cel
+swirl — 3 game frames per cel
+60 game frames per second. Read each sheet from top to bottom.
+
+2304 bytes of uncompressed 4bpp tiles for the supplied sheets.

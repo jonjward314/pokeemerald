@@ -1271,6 +1271,30 @@ void BtlController_EmitHealthBarUpdate(u8 bufferId, u16 hpValue)
 }
 
 // why is the argument u16 if it's being cast to s16 anyway?
+#if WASM
+void BtlController_EmitExpUpdate(u8 bufferId, u8 partyId, u32 expPoints)
+{
+    sBattleBuffersTransferData[0] = CONTROLLER_EXPUPDATE;
+    sBattleBuffersTransferData[1] = partyId;
+    sBattleBuffersTransferData[2] = expPoints;
+    sBattleBuffersTransferData[3] = expPoints >> 8;
+    sBattleBuffersTransferData[4] = expPoints >> 16;
+    sBattleBuffersTransferData[5] = expPoints >> 24;
+    PrepareBufferDataTransfer(bufferId, sBattleBuffersTransferData, 6);
+}
+
+// RET_VALUE_LEVELED_UP with the EXP still to give as 32 bits.
+void BtlController_EmitLeveledUp(u8 bufferId, u32 expLeft)
+{
+    sBattleBuffersTransferData[0] = CONTROLLER_TWORETURNVALUES;
+    sBattleBuffersTransferData[1] = RET_VALUE_LEVELED_UP;
+    sBattleBuffersTransferData[2] = expLeft;
+    sBattleBuffersTransferData[3] = expLeft >> 8;
+    sBattleBuffersTransferData[4] = expLeft >> 16;
+    sBattleBuffersTransferData[5] = expLeft >> 24;
+    PrepareBufferDataTransfer(bufferId, sBattleBuffersTransferData, 6);
+}
+#else
 void BtlController_EmitExpUpdate(u8 bufferId, u8 partyId, u16 expPoints)
 {
     sBattleBuffersTransferData[0] = CONTROLLER_EXPUPDATE;
@@ -1279,6 +1303,7 @@ void BtlController_EmitExpUpdate(u8 bufferId, u8 partyId, u16 expPoints)
     sBattleBuffersTransferData[3] = ((s16)expPoints & 0xFF00) >> 8;
     PrepareBufferDataTransfer(bufferId, sBattleBuffersTransferData, 4);
 }
+#endif
 
 void BtlController_EmitStatusIconUpdate(u8 bufferId, u32 status1, u32 status2)
 {

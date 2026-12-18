@@ -1445,6 +1445,46 @@ static const u8 sChargeSlashDescription[] = _(
     "Charges the saber on the 1st\n"
     "turn and slashes on the 2nd.");
 
+static const u8 sGaleSaberDescription[] = _(
+    "Slashes with sabers of\n"
+    "wind. High critical ratio.");
+
+static const u8 sLeafTempestDescription[] = _(
+    "A storm of razor leaves.\n"
+    "May lower accuracy.");
+
+static const u8 sBurnKnuckleDescription[] = _(
+    "A blazing gauntlet punch.\n"
+    "May leave a burn.");
+
+static const u8 sMagmaCannonDescription[] = _(
+    "Fires blobs of magma from\n"
+    "its fists. May burn.");
+
+static const u8 sFrostLanceDescription[] = _(
+    "Thrusts an icy lance. May\n"
+    "freeze the foe solid.");
+
+static const u8 sTidalSpiralDescription[] = _(
+    "A spiraling torrent that\n"
+    "may lower SPEED.");
+
+static const u8 sShurikenDescription[] = _(
+    "Throws shuriken that hit\n"
+    "2 to 5 times in a row.");
+
+static const u8 sShadowStepDescription[] = _(
+    "Steps out of the shadows\n"
+    "to strike first.");
+
+static const u8 sMirrorBeamDescription[] = _(
+    "A dazzling beam of copied\n"
+    "power. May confuse.");
+
+static const u8 sNovaCannonDescription[] = _(
+    "Fires a blinding blast of\n"
+    "light from its cannon.");
+
 // MOVE_NONE is ignored in this table. Make sure to always subtract 1 before getting the right pointer.
 const u8 *const gMoveDescriptionPointers[MOVES_COUNT - 1] =
 {
@@ -1809,4 +1849,14 @@ const u8 *const gMoveDescriptionPointers[MOVES_COUNT - 1] =
     [MOVE_RISING_SLASH - 1] = sRisingSlashDescription,
     [MOVE_SHIELD_BOOM - 1] = sShieldBoomDescription,
     [MOVE_CHARGE_SLASH - 1] = sChargeSlashDescription,
+    [MOVE_GALE_SABER - 1] = sGaleSaberDescription,
+    [MOVE_LEAF_TEMPEST - 1] = sLeafTempestDescription,
+    [MOVE_BURN_KNUCKLE - 1] = sBurnKnuckleDescription,
+    [MOVE_MAGMA_CANNON - 1] = sMagmaCannonDescription,
+    [MOVE_FROST_LANCE - 1] = sFrostLanceDescription,
+    [MOVE_TIDAL_SPIRAL - 1] = sTidalSpiralDescription,
+    [MOVE_SHURIKEN - 1] = sShurikenDescription,
+    [MOVE_SHADOW_STEP - 1] = sShadowStepDescription,
+    [MOVE_MIRROR_BEAM - 1] = sMirrorBeamDescription,
+    [MOVE_NOVA_CANNON - 1] = sNovaCannonDescription,
 };

@@ -1947,6 +1947,26 @@ Cry_Zeroid::
 	.incbin "sound/direct_sound_samples/cries/zeroid.bin"
 
 	.align 2
+Cry_Verdagale::
+	.incbin "sound/direct_sound_samples/cries/verdagale.bin"
+
+	.align 2
+Cry_Cinderfist::
+	.incbin "sound/direct_sound_samples/cries/cinderfist.bin"
+
+	.align 2
+Cry_Glacilance::
+	.incbin "sound/direct_sound_samples/cries/glacilance.bin"
+
+	.align 2
+Cry_Duskunai::
+	.incbin "sound/direct_sound_samples/cries/duskunai.bin"
+
+	.align 2
+Cry_Replix::
+	.incbin "sound/direct_sound_samples/cries/replix.bin"
+
+	.align 2
 DirectSoundWaveData_register_noise::
 	.incbin "sound/direct_sound_samples/register_noise.bin"
 

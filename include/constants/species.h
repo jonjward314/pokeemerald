@@ -256,11 +256,11 @@
 
 #define SPECIES_OBSIDILLO 252 // New species: reuses the first unused "old Unown" slot
 #define SPECIES_ZEROID 253 // New species: reuses the second unused "old Unown" slot
-#define SPECIES_OLD_UNOWN_D 254
-#define SPECIES_OLD_UNOWN_E 255
-#define SPECIES_OLD_UNOWN_F 256
-#define SPECIES_OLD_UNOWN_G 257
-#define SPECIES_OLD_UNOWN_H 258
+#define SPECIES_VERDAGALE 254 // New species: reuses an unused "old Unown" slot
+#define SPECIES_CINDERFIST 255 // New species: reuses an unused "old Unown" slot
+#define SPECIES_GLACILANCE 256 // New species: reuses an unused "old Unown" slot
+#define SPECIES_DUSKUNAI 257 // New species: reuses an unused "old Unown" slot
+#define SPECIES_REPLIX 258 // New species: reuses an unused "old Unown" slot
 #define SPECIES_OLD_UNOWN_I 259
 #define SPECIES_OLD_UNOWN_J 260
 #define SPECIES_OLD_UNOWN_K 261

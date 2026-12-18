@@ -378,6 +378,16 @@ gBattleAnims_Moves::
 	.4byte Move_RISING_SLASH
 	.4byte Move_SHIELD_BOOM
 	.4byte Move_CHARGE_SLASH
+	.4byte Move_AERIAL_ACE @ GALE SABER
+	.4byte Move_MAGICAL_LEAF @ LEAF TEMPEST
+	.4byte Move_FIRE_PUNCH @ BURN KNUCKLE
+	.4byte Move_FLAMETHROWER @ MAGMA CANNON
+	.4byte Move_ICE_BEAM @ FROST LANCE
+	.4byte Move_WATER_PULSE @ TIDAL SPIRAL
+	.4byte Move_SWIFT @ SHURIKEN
+	.4byte Move_FAINT_ATTACK @ SHADOW STEP
+	.4byte Move_PSYBEAM @ MIRROR BEAM
+	.4byte Move_HYPER_BEAM @ NOVA CANNON
 	.4byte Move_COUNT @ cannot be reached, because last move is Psycho Boost
 
 	.align 2

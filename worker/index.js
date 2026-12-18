@@ -169,7 +169,6 @@ async function putSave(request, env, email) {
 
 const RULE_DEFAULTS = {
   expPercent: 100, // EXP from battles
-  levelsPerWin: 0, // every battle that gives EXP gives at least this many levels; 0 = off
   moneyPercent: 100, // prize money from trainers
   catchPercent: 100, // Poke Ball catch odds; 10000 = always catch
   encounterPercent: 100, // how often wild Pokemon appear in grass, caves and water
@@ -184,7 +183,6 @@ function cleanRules(input) {
   if (!input || typeof input !== 'object') return out;
   const int = (value, min, max) => Math.min(max, Math.max(min, Math.round(Number(value))));
   if (Number.isFinite(Number(input.expPercent))) out.expPercent = int(input.expPercent, 0, 10000);
-  if (Number.isFinite(Number(input.levelsPerWin))) out.levelsPerWin = int(input.levelsPerWin, 0, 10);
   if (Number.isFinite(Number(input.moneyPercent))) out.moneyPercent = int(input.moneyPercent, 0, 1000);
   if (Number.isFinite(Number(input.catchPercent))) out.catchPercent = int(input.catchPercent, 0, 10000);
   if (Number.isFinite(Number(input.encounterPercent))) out.encounterPercent = int(input.encounterPercent, 0, 400);

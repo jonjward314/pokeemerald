@@ -3,7 +3,6 @@
 
 const RULE_KEYS = {
   expPercent: ['expPercent'],
-  levelsPerWin: ['levelsPerWin'],
   moneyPercent: ['moneyPercent'],
   catchPercent: ['catchPercent'],
   encounterPercent: ['encounterPercent'],
@@ -49,10 +48,7 @@ function buildStaticControls() {
     for (const value of holder.dataset.presets.split(',')) {
       const button = document.createElement('button');
       button.type = 'button';
-      const unit = holder.dataset.unit;
-      button.textContent = value === '0' ? 'Off'
-        : unit ? `${value} ${unit}${value === '1' ? '' : 's'}`
-        : value === '10000' ? 'Always' : `${Number(value) / 100}x`;
+      button.textContent = value === '0' ? 'Off' : value === '10000' ? 'Always' : `${Number(value) / 100}x`;
       button.dataset.value = value;
       button.addEventListener('click', () => {
         input.value = value;
@@ -127,7 +123,6 @@ function renderForm() {
     : 'These apply to every player, unless a player has their own setting.';
 
   form.elements.expPercent.value = values.expPercent;
-  form.elements.levelsPerWin.value = values.levelsPerWin ?? 0;
   form.elements.moneyPercent.value = values.moneyPercent;
   form.elements.encounterPercent.value = values.encounterPercent;
   form.elements.catchPercent.value = values.catchPercent ?? 100;
@@ -149,7 +144,6 @@ function collectRules() {
   const isPlayer = scopeSelect.value !== '*';
   const all = {
     expPercent: Number(form.elements.expPercent.value),
-    levelsPerWin: Number(form.elements.levelsPerWin.value) || 0,
     moneyPercent: Number(form.elements.moneyPercent.value),
     encounterPercent: Number(form.elements.encounterPercent.value),
     catchPercent: Number(form.elements.catchPercent.value),

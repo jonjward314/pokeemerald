@@ -5,8 +5,6 @@
 
 #include "siirtc.h"
 
-struct Pokemon;
-
 // House rules for the web build, written by web/app.js from the admin page
 // (worker/index.js). The page writes fields by byte offset, so keep this
 // layout in sync with writeGameRules() in web/app.js.
@@ -20,7 +18,7 @@ struct WasmRules
     /*0x0B*/ u8 padding;
     /*0x0C*/ u32 hostSeconds;      // local time as seconds since 2000-01-01 00:00; 0 = no clock
     /*0x10*/ u16 catchPercent;     // Poke Ball catch odds, 100 = normal, 10000 = always catch
-    /*0x12*/ u16 levelsPerWin;     // every battle that gives EXP gives at least this many levels; 0 = off
+    /*0x12*/ u16 padding2;
 };
 
 extern struct WasmRules gWasmRules;
@@ -43,8 +41,7 @@ struct WasmEncounterOverride
 
 extern struct WasmEncounterOverride gWasmEncounterOverrides[WASM_ENCOUNTER_OVERRIDE_MAPS];
 
-u32 WasmApplyExpRule(u32 exp, struct Pokemon *mon);
-u32 WasmClampExp(u32 exp);
+u32 WasmApplyExpRule(u32 exp);
 u32 WasmApplyMoneyRule(u32 money);
 u32 WasmApplyCatchRule(u32 odds);
 u32 WasmApplyEncounterRule(u32 encounterRate);

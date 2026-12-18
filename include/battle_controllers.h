@@ -273,7 +273,24 @@ void BtlController_EmitChooseMove(u8 bufferId, bool8 isDoubleBattle, bool8 noPPN
 void BtlController_EmitChooseItem(u8 bufferId, u8 *battlePartyOrder);
 void BtlController_EmitChoosePokemon(u8 bufferId, u8 caseId, u8 slotId, u8 abilityId, u8 *data);
 void BtlController_EmitHealthBarUpdate(u8 bufferId, u16 hpValue);
+#if WASM
+// The web build carries battle EXP as 32 bits, so big EXP rules aren't cut
+// off. The EXP task keeps it in data[1] (low half) and data[3] (high half).
+void BtlController_EmitExpUpdate(u8 bufferId, u8 partyId, u32 expPoints);
+void BtlController_EmitLeveledUp(u8 bufferId, u32 expLeft);
+typedef s32 BattleExp;
+#define READ_EXP_UPDATE(buffer) ((s32)T1_READ_32(&(buffer)[2]))
+#define GET_TASK_EXP(taskId) ((s32)((u16)gTasks[taskId].data[1] | ((u32)(u16)gTasks[taskId].data[3] << 16)))
+#define SET_TASK_EXP(taskId, value) do { gTasks[taskId].data[1] = (u16)(value); gTasks[taskId].data[3] = (u16)((u32)(value) >> 16); } while (0)
+#define EMIT_LEVELED_UP(expLeft) BtlController_EmitLeveledUp(B_COMM_TO_ENGINE, expLeft)
+#else
 void BtlController_EmitExpUpdate(u8 bufferId, u8 partyId, u16 expPoints);
+typedef s16 BattleExp;
+#define READ_EXP_UPDATE(buffer) ((s16)((buffer)[2] | ((buffer)[3] << 8)))
+#define GET_TASK_EXP(taskId) (gTasks[taskId].data[1])
+#define SET_TASK_EXP(taskId, value) (gTasks[taskId].data[1] = (value))
+#define EMIT_LEVELED_UP(expLeft) BtlController_EmitTwoReturnValues(B_COMM_TO_ENGINE, RET_VALUE_LEVELED_UP, expLeft)
+#endif
 void BtlController_EmitStatusIconUpdate(u8 bufferId, u32 status1, u32 status2);
 void BtlController_EmitStatusAnimation(u8 bufferId, bool8 status2, u32 status);
 void BtlController_EmitDataTransfer(u8 bufferId, u16 size, void *data);

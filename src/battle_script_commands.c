@@ -3381,7 +3381,7 @@ static void Cmd_getexp(void)
                     if (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
                         gBattleMoveDamage = (gBattleMoveDamage * 150) / 100;
 #if WASM
-                    gBattleMoveDamage = WasmApplyExpRule(gBattleMoveDamage, &gPlayerParty[gBattleStruct->expGetterMonId]);
+                    gBattleMoveDamage = WasmApplyExpRule(gBattleMoveDamage);
 #endif
 
                     if (IsTradedMon(&gPlayerParty[gBattleStruct->expGetterMonId]))
@@ -3394,9 +3394,6 @@ static void Cmd_getexp(void)
                         else
                         {
                             gBattleMoveDamage = (gBattleMoveDamage * 150) / 100;
-#if WASM
-                            gBattleMoveDamage = WasmClampExp(gBattleMoveDamage);
-#endif
                             i = STRINGID_ABOOSTED;
                         }
                     }
@@ -3423,7 +3420,11 @@ static void Cmd_getexp(void)
                     PREPARE_MON_NICK_WITH_PREFIX_BUFFER(gBattleTextBuff1, gBattleStruct->expGetterBattlerId, gBattleStruct->expGetterMonId);
                     // buffer 'gained' or 'gained a boosted'
                     PREPARE_STRING_BUFFER(gBattleTextBuff2, i);
+#if WASM
+                    PREPARE_WORD_NUMBER_BUFFER(gBattleTextBuff3, 7, gBattleMoveDamage);
+#else
                     PREPARE_WORD_NUMBER_BUFFER(gBattleTextBuff3, 5, gBattleMoveDamage);
+#endif
 
                     PrepareStringBattle(STRINGID_PKMNGAINEDEXP, gBattleStruct->expGetterBattlerId);
                     MonGainEVs(&gPlayerParty[gBattleStruct->expGetterMonId], gBattleMons[gBattlerFainted].species);
@@ -3468,7 +3469,11 @@ static void Cmd_getexp(void)
                 BattleScriptPushCursor();
                 gLeveledUpInBattle |= gBitTable[gBattleStruct->expGetterMonId];
                 gBattlescriptCurrInstr = BattleScript_LevelUp;
+#if WASM
+                gBattleMoveDamage = T1_READ_32(&gBattleBufferB[gActiveBattler][2]);
+#else
                 gBattleMoveDamage = (gBattleBufferB[gActiveBattler][2] | (gBattleBufferB[gActiveBattler][3] << 8));
+#endif
                 AdjustFriendship(&gPlayerParty[gBattleStruct->expGetterMonId], FRIENDSHIP_EVENT_GROW_LEVEL);
 
                 // update battle mon structure after level up

@@ -44,14 +44,6 @@
           <div class="number-row"><input type="number" name="expPercent" min="0" max="10000" step="10" /> % of normal</div>
         </fieldset>
 
-        <fieldset data-rule="levelsPerWin">
-          <legend>Levels per battle (speedrun)</legend>
-          <label class="override"><input type="checkbox" data-override /> Set for this player</label>
-          <div class="presets" data-presets="0,1,2,3,5" data-unit="level"></div>
-          <div class="number-row"><input type="number" name="levelsPerWin" min="0" max="10" step="1" /> levels at least</div>
-          <p class="hint">Every Pokémon that earns EXP in a battle gains at least this many levels, however big it is. Works alongside the EXP % above: whichever gives more wins. One battle can give at most 65,535 EXP, so near level 100 it may be a little less.</p>
-        </fieldset>
-
         <fieldset data-rule="moneyPercent">
           <legend>Prize money from trainers</legend>
           <label class="override"><input type="checkbox" data-override /> Set for this player</label>

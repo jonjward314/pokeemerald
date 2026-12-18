@@ -87,6 +87,9 @@ def write_preview(path, s):
     w.writeframes((np.clip(s[idx], -1, 1) * 30000).astype('<i2').tobytes()); w.close()
 
 
+if '--force' not in sys.argv:
+    sys.exit('The Zero team now uses voiced cries (tools/mmz_team/voice/import.py); pass --force to overwrite them with synth placeholders')
+sys.argv.remove('--force')
 for name, (dur, seed, layers) in CRIES.items():
     s = make(dur, seed, layers)
     write8(f'{ROOT}/sound/direct_sound_samples/cries/{name}.wav', s)

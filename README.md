@@ -19,3 +19,7 @@ The native build reuses the browser port's C implementations of rendering and ha
 The default Kindle build uses Zig to cross-compile a static ARM Linux executable. Install Zig, or select a Kindle-compatible Clang toolchain with `KINDLE_CC` and `KINDLE_CFLAGS`. For example: `make native-kindle KINDLE_CC='zig cc' KINDLE_CFLAGS='-target arm-linux-musleabihf -mcpu=cortex_a7 -O2 -DNDEBUG -static'`. The Kindle target builds its game objects separately under `build/native/kindle/`; desktop objects are kept under `build/native/`. Clang is also used to analyze the preprocessed C with the cross compiler's target layout. To install for KUAL, copy `tools/kindle_kual/config.xml`, `tools/kindle_kual/menu.json`, `tools/kindle_kual/bin/start.sh`, and the built binary as `bin/pokeemerald-kindle` into `/mnt/us/extensions/pokeemerald/`. Runtime options include `--fb /dev/fb0`, `--input /dev/input/eventN`, `--display-fps 4`, `--save path`, and `--frames N`.
 
 The original pokeemerald README has been preserved at [docs/original-pokeemerald-readme.md](docs/original-pokeemerald-readme.md).
+
+## Credits
+
+The battle cries of the six Mega Man Zero-inspired Pokemon (Zeroid, Verdagale, Cinderfist, Glacilance, Duskunai and Replix) are voice lines generated with [ElevenLabs](https://elevenlabs.io) text to speech on a free plan, which allows non-commercial use only and requires this credit. The lines quote dialogue from Capcom's Mega Man Zero series; the characters and dialogue belong to Capcom. This is an unpaid fan project, and that audio is neither original nor licensed work.

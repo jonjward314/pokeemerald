@@ -196,7 +196,9 @@ function cleanRules(input) {
     for (const [key, list] of Object.entries(input.encounters).slice(0, 64)) {
       if (!/^\d{1,3}:\d{1,3}$/.test(key) || !Array.isArray(list)) continue;
       const ids = [...new Set(list.map(Number))]
-        .filter((id) => Number.isInteger(id) && id >= 1 && id <= 411 && !(id >= 252 && id <= 276))
+        // 252-276 are the unused "old Unown" slots; 252-258 now hold the new
+        // Pokemon (Obsidillo and the Zero team), the rest are still empty.
+        .filter((id) => Number.isInteger(id) && id >= 1 && id <= 411 && !(id >= 259 && id <= 276))
         .slice(0, 32);
       encounters[key] = ids; // an empty list means "the map's normal Pokémon"
     }

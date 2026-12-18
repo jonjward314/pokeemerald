@@ -3381,7 +3381,7 @@ static void Cmd_getexp(void)
                     if (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
                         gBattleMoveDamage = (gBattleMoveDamage * 150) / 100;
 #if WASM
-                    gBattleMoveDamage = WasmApplyExpRule(gBattleMoveDamage);
+                    gBattleMoveDamage = WasmApplyExpRule(gBattleMoveDamage, &gPlayerParty[gBattleStruct->expGetterMonId]);
 #endif
 
                     if (IsTradedMon(&gPlayerParty[gBattleStruct->expGetterMonId]))
@@ -3394,6 +3394,9 @@ static void Cmd_getexp(void)
                         else
                         {
                             gBattleMoveDamage = (gBattleMoveDamage * 150) / 100;
+#if WASM
+                            gBattleMoveDamage = WasmClampExp(gBattleMoveDamage);
+#endif
                             i = STRINGID_ABOOSTED;
                         }
                     }

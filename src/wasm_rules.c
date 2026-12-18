@@ -7,6 +7,7 @@
 #include "global.h"
 #include "main.h"
 #include "overworld.h"
+#include "pokemon.h"
 #include "random.h"
 #include "rtc.h"
 #include "wasm_rules.h"
@@ -19,6 +20,7 @@ struct WasmRules gWasmRules = {
     .dayNight = 0,
     .hostSeconds = 0,
     .catchPercent = 100,
+    .levelsPerWin = 0,
 };
 
 struct WasmEncounterOverride gWasmEncounterOverrides[WASM_ENCOUNTER_OVERRIDE_MAPS];
@@ -46,13 +48,44 @@ static u32 Scale(u32 value, u16 percent)
     return (u32)(((u64)value * percent) / 100);
 }
 
-u32 WasmApplyExpRule(u32 exp)
+// EXP needed to grow from where the mon is now to `levels` levels higher
+// (capped at level 100). A mon partway to its next level still gets the
+// full number of level-ups.
+static u32 ExpForLevels(struct Pokemon *mon, u32 levels)
 {
-    // The battle controller carries EXP as a u16.
+    u16 species = GetMonData(mon, MON_DATA_SPECIES);
+    u32 level = GetMonData(mon, MON_DATA_LEVEL);
+    u32 current = GetMonData(mon, MON_DATA_EXP);
+    u32 target = level + levels;
+    u32 goal;
+
+    if (target > MAX_LEVEL)
+        target = MAX_LEVEL;
+    goal = gExperienceTables[gSpeciesInfo[species].growthRate][target];
+    return goal > current ? goal - current : 0;
+}
+
+// The battle controller carries EXP as a u16, so one battle gives at most
+// 65535 EXP to each Pokemon.
+u32 WasmClampExp(u32 exp)
+{
+    return exp > 0xFFFF ? 0xFFFF : exp;
+}
+
+// `exp` is what the mon would normally earn (0 if it didn't take part and
+// holds no Exp. Share, which keeps the levels rule off for it too).
+u32 WasmApplyExpRule(u32 exp, struct Pokemon *mon)
+{
+    if (exp == 0)
+        return 0;
     exp = Scale(exp, gWasmRules.expPercent);
-    if (exp > 0xFFFF)
-        exp = 0xFFFF;
-    return exp;
+    if (gWasmRules.levelsPerWin != 0)
+    {
+        u32 floor = ExpForLevels(mon, gWasmRules.levelsPerWin);
+        if (exp < floor)
+            exp = floor;
+    }
+    return WasmClampExp(exp);
 }
 
 u32 WasmApplyMoneyRule(u32 money)

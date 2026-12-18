@@ -2,7 +2,10 @@
 """Writes the battle sprites, palettes, menu icon and footprint of the five
 new android Pokemon (Verdagale, Cinderfist, Glacilance, Duskunai, Replix).
 
-Usage: python3 tools/mmz_team/build.py [preview.png]
+Usage: python3 tools/mmz_team/build.py --force [preview.png]
+The game now uses Astra's hand-drawn sprites (2026-12-18), so this
+placeholder generator refuses to run without --force, which would
+overwrite them.
 Writes graphics/pokemon/<name>/{front,anim_front,back,icon,footprint}.png
 and normal.pal/shiny.pal, and prints the icon palette each one uses.
 Hand-drawn replacements can be dropped in later with tools/zeroid/convert.py.
@@ -112,6 +115,9 @@ def footprint(name):
 
 
 def main():
+    if '--force' not in sys.argv:
+        sys.exit('graphics/pokemon/* now holds hand-drawn art; pass --force to overwrite it with placeholders')
+    sys.argv.remove('--force')
     previews = []
     for name, (fn, d) in DESIGNS.items():
         out = f'{ROOT}/graphics/pokemon/{name}'

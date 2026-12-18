@@ -11,6 +11,8 @@ const files = [
   ['web/audio.js', `${output}/web/audio.js`],
   ['web/link.js', `${output}/web/link.js`],
   ['web/profiles.js', `${output}/web/profiles.js`],
+  ['web/presence.js', `${output}/web/presence.js`],
+  ['web/avatars.js', `${output}/web/avatars.js`],
   ['web/audio-worklet.js', `${output}/web/audio-worklet.js`],
   ['build/wasm/sound.bin', `${output}/build/wasm/sound.bin`],
   ['web/manifest.webmanifest', `${output}/web/manifest.webmanifest`],

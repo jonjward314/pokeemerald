@@ -1,6 +1,8 @@
 import { createGameAudio } from './audio.js';
 import { createLinkCable } from './link.js';
-import { choosePlayer, pickerRequested, switchPlayer } from './profiles.js';
+import { createPresence } from './presence.js';
+import { AVATARS, avatarByKey } from './avatars.js';
+import { bindSharedDeviceToggles, choosePlayer, pickerRequested, switchPlayer } from './profiles.js';
 
 const WIDTH = 240;
 const HEIGHT = 160;
@@ -85,6 +87,56 @@ const linkCable = createLinkCable({
 if (linkCableSelect) {
   linkCableSelect.value = String(linkCable.cable());
   linkCableSelect.addEventListener('change', () => linkCable.setCable(Number(linkCableSelect.value)));
+}
+
+// Other family players walking around the map (web/presence.js).
+const presenceToggle = document.getElementById('presence-toggle');
+const presenceStatusEl = document.getElementById('presence-status');
+const presence = createPresence({
+  profile: () => profileId,
+  link: linkCable,
+  onPlayers: (names) => {
+    if (!presenceStatusEl) return;
+    if (!presence.enabled()) presenceStatusEl.textContent = 'Off. Nobody sees you, and you see nobody.';
+    else presenceStatusEl.textContent = names.length ? `Playing now: ${names.join(', ')}` : 'Nobody else is playing right now.';
+  },
+});
+// How this player looks to the others (web/avatars.js), kept on the server.
+const avatarSelect = document.getElementById('avatar-select');
+if (avatarSelect) {
+  for (const avatar of AVATARS) avatarSelect.append(new Option(avatar.name, avatar.key));
+  avatarSelect.addEventListener('change', async () => {
+    try {
+      const res = await fetch('api/avatar', {
+        method: 'PUT',
+        credentials: 'same-origin',
+        headers: profileHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ avatar: avatarSelect.value }),
+      });
+      presence.setOwnAvatar(avatarByKey(avatarSelect.value).gfx);
+      if (res.ok) presence.reconnect();
+    } catch (error) {
+      console.warn('could not save your look', error);
+    }
+  });
+}
+
+async function loadAvatar() {
+  if (!avatarSelect || automate) return;
+  try {
+    const res = await fetch('api/avatar', { cache: 'no-store', credentials: 'same-origin', headers: profileHeaders() });
+    if (res.ok) {
+      avatarSelect.value = (await res.json()).avatar;
+      presence.setOwnAvatar(avatarByKey(avatarSelect.value).gfx);
+    }
+  } catch {
+    // Offline or no server: the list keeps its first entry.
+  }
+}
+
+if (presenceToggle) {
+  presenceToggle.checked = presence.enabled();
+  presenceToggle.addEventListener('change', () => presence.setEnabled(presenceToggle.checked));
 }
 
 const buttons = {
@@ -893,6 +945,7 @@ function refreshFrameImage() {
 function render() {
   instance.exports.WasmRenderFrame();
   ctx.putImageData(image, 0, 0);
+  presence.render();
 }
 
 function copy(src, dst, count, size, fill) {
@@ -1308,6 +1361,33 @@ function refreshTradeEvolutions() {
 
 moreMenu.addEventListener('toggle', () => { if (moreMenu.open) refreshTradeEvolutions(); });
 
+// ---- Admin teleport: Fly without a Pokémon (src/wasm_teleport.c) ---------
+// Only the admin's own player gets it. Kids sign in with the same email, so
+// the sign-in alone isn't enough: it must also be the login's main player.
+const teleportButton = document.getElementById('teleport');
+const teleportNote = document.getElementById('teleport-note');
+const TELEPORT_HELP = teleportNote?.textContent || '';
+
+async function showTeleportIfAdmin() {
+  if (!teleportButton || profileId !== 'main') return;
+  try {
+    const res = await fetch('api/whoami', { credentials: 'same-origin' });
+    if (!res.ok) return;
+    const me = await res.json();
+    if (me.admin) teleportButton.closest('.teleport-control').hidden = false;
+  } catch { /* no family server: no admin */ }
+}
+
+teleportButton?.addEventListener('click', () => {
+  if (!instance?.exports.WasmTeleport) return;
+  if (instance.exports.WasmTeleport() === 0) {
+    teleportNote.textContent = TELEPORT_HELP;
+    moreMenu.open = false;
+  } else {
+    teleportNote.textContent = 'Close this menu and finish what you are doing in the game (talking, a battle, a menu), then try again while you can walk around.';
+  }
+});
+
 const KEY_LABELS = [
   ['a', 'A'], ['b', 'B'], ['l', 'L'], ['r', 'R'], ['start', 'Start'], ['select', 'Select'],
   ['up', 'Up'], ['down', 'Down'], ['left', 'Left'], ['right', 'Right'],
@@ -1401,6 +1481,7 @@ async function boot(saveBytes) {
   }
   gameAudio.reset();
   linkCable.attach(instance, memory);
+  presence.attach(instance, memory);
   window.pokeemerald = { instance, memory, runFrames };
   if (automate) window.pokeemerald.automation = automationApi();
   refreshViews();
@@ -1445,6 +1526,7 @@ function runFrames(frameCount, keyMask = 0) {
     else writeKeys();
     instance.exports.WasmRunFrame();
     linkCable.afterFrame();
+    presence.afterFrame();
     currentFrame++;
     stepPendingPresses();
   }
@@ -1648,10 +1730,11 @@ async function startPlayer() {
   if (switchButton && player.profiles.length) {
     switchButton.closest('.player-control').hidden = false;
     switchButton.addEventListener('click', switchPlayer);
+    bindSharedDeviceToggles();
   }
 }
 
-startPlayer().then(() => Promise.all([startupSave(), fetchGameRules()])).then(async ([saveBytes]) => {
+startPlayer().then(() => Promise.all([startupSave(), fetchGameRules(), loadAvatar(), showTeleportIfAdmin()])).then(async ([saveBytes]) => {
   await boot(saveBytes);
   if (cloudUploadAfterBoot) scheduleCloudUpload(0);
 }).catch((error) => {

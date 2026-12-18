@@ -177,15 +177,61 @@ To try it locally, run `npx wrangler dev` with `DEV_PLAYER_EMAIL` set in
 `.dev.vars`, and open two windows with `?player=Dad` and `?player=Kid` so the
 names differ.
 
+## Seeing family on the map
+
+Everyone playing at the same time shows up in everyone else's game: anyone on
+the same map appears as a trainer (the rival Brendan or May, on a bike or
+surfing when they are) who walks where that player walks, with their name over
+their head. Up to seven others are shown at once. You walk through them, and
+talking to them does nothing. **More → Show other players** turns it off on
+that device: you are then hidden from others too, and the list under it shows
+who is playing right now.
+
+How it works: `src/wasm_presence.c` reports this game's map, tile, facing and
+bike or surf state each frame, and shows the other players as object events
+with local ids no map uses (0xE0 and up). It leaves the last four object slots
+free for the map's own scripts, and adds only new ones while no script is
+running. `web/presence.js` sends this game's spot to `/api/presence` when it
+changes and queues each other player's steps so their trainer walks the same
+path. The server side is one Durable Object (`worker/presence.js`) that relays
+the spots. It uses WebSocket hibernation, so it sleeps between messages.
+
+**Talking to another player** (face their trainer and press A) asks "Link up
+with NAME?" with the Cable Club's own Trade Center / Colosseum menu. After
+saving, the other player's game says "NAME wants to battle! Will you battle?"
+(or trade) as soon as they are free to move. If they say yes and save, both
+games run the Cable Club's normal linkup on a private link cable and walk
+straight into the Colosseum (single battle) or Trade Center; leaving the room
+puts each player back where they stood. A "no", or the other player leaving,
+cancels the waiting player's linkup with "NAME can't link up right now."
+Scripts: `data/wasm/presence_scripts.s` (WASM build only); invites pass
+through `worker/presence.js`; the private cable is `/api/link?room=...`.
+
+**More → Your trainer look** picks another trainer to walk as (Hiker, Lass,
+Team Aqua Grunt, ...; list in `web/avatars.js`). It changes the player's own
+character on foot and how the others see them. It is stored per player on the
+server (D1 table `avatars`, `/api/avatar`). On a bike or surfing everyone is
+still Brendan or May, and since other trainers have no running frames, running
+uses their fast-walk frames.
+
+To try it locally, use the same `wrangler dev` setup as above and open two or
+three windows with different `?player=` names.
+
 ## Several players on one sign-in
 
-Kids sharing one phone can share one family sign-in. On the admin page
-(`/admin`), mark that email as a *picker* login. Each time the game opens on
-it, it asks **Who's playing?**. Tap a name, or type a new one and tap **Add**
-(up to 8). Every player has their own game, save and house rules, and
-their own name in the Cable Club. **More → Switch player** goes back to the
-picker. Ordinary sign-ins (like a parent's own email) skip the picker and go
-straight to their game.
+Any sign-in can hold up to 8 players. Open **More → Switch or add player**,
+type a name and tap **Add**, then tap the name to play. Every player has
+their own game, save and house rules, and their own name in the Cable Club.
+Each device remembers who last played on it, so a kid's own tablet opens
+straight into their game, even when everyone signs in with the same email.
+
+When one device is passed around, tick **Shared device: ask who's playing
+every time** (in the picker, or under **More**). That is remembered on that
+device only, and it then opens to **Who's playing?** every time. A shared
+device leaves the sign-in's own player (the parent's game) off the list;
+untick the box to see it again. Another way
+is to mark the sign-in as a *picker* (shared) login on the admin page
+(`/admin`), which does the same on every device. A sign-in with only one player skips the question.
 
 On the server, the login's own player keeps its saves under the plain email.
 Each extra player is stored under `email#id`, and the `profiles` table holds

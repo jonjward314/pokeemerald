@@ -7,6 +7,8 @@
 // email inside it.
 
 export { LinkCable } from './link.js';
+export { Presence } from './presence.js';
+import { avatarByKey } from '../web/avatars.js';
 
 const FLASH_SIZE = 128 * 1024;
 const LINK_CABLES = 3;
@@ -54,8 +56,9 @@ async function handleApi(request, env, url) {
 
   if (url.pathname === '/api/profiles') {
     if (request.method === 'GET') {
-      const picker = await isPicker(env, email);
-      return json({ picker, profiles: picker ? await listProfiles(env, email) : (await listProfiles(env, email)).slice(0, 1) });
+      // Every sign-in can hold several players. "picker" (a shared login the
+      // admin marked) only means the game asks who's playing on every visit.
+      return json({ picker: await isPicker(env, email), profiles: await listProfiles(env, email) });
     }
     if (request.method === 'POST') return addProfile(request, env, email);
     throw new HttpError(405, 'method not allowed');
@@ -77,7 +80,37 @@ async function handleApi(request, env, url) {
     let name = profile.name;
     if (env.DEV_PLAYER_EMAIL && url.searchParams.get('name')) name = url.searchParams.get('name').slice(0, 20);
     headers.set('X-Player-Name', name);
-    const stub = env.LINK.get(env.LINK.idFromName(`cable-${cable}`));
+    // A private cable for two players who linked up by talking on the map.
+    const room = url.searchParams.get('room') || '';
+    const cableName = /^[a-z0-9]{6,16}$/.test(room) ? `room-${room}` : `cable-${cable}`;
+    const stub = env.LINK.get(env.LINK.idFromName(cableName));
+    return stub.fetch(new Request(request, { headers }));
+  }
+
+  if (url.pathname === '/api/avatar') {
+    // How this player looks to the others on the map (web/avatars.js).
+    if (request.method === 'GET') return json({ avatar: avatarByKey(await avatarFor(env, profile.key)).key });
+    if (request.method === 'PUT') {
+      const body = await request.json().catch(() => ({}));
+      const avatar = avatarByKey(String(body.avatar || ''));
+      await ensureAvatarsTable(env);
+      await env.DB.prepare('INSERT INTO avatars (player, avatar, updated_at) VALUES (?, ?, ?) '
+        + 'ON CONFLICT(player) DO UPDATE SET avatar = excluded.avatar, updated_at = excluded.updated_at')
+        .bind(profile.key, avatar.key, Date.now()).run();
+      return json({ avatar: avatar.key });
+    }
+    throw new HttpError(405, 'method not allowed');
+  }
+
+  if (url.pathname === '/api/presence') {
+    // Other players walking around the map; see worker/presence.js.
+    if (request.headers.get('Upgrade') !== 'websocket') throw new HttpError(426, 'expected a WebSocket');
+    const headers = new Headers(request.headers);
+    let name = profile.name;
+    if (env.DEV_PLAYER_EMAIL && url.searchParams.get('name')) name = url.searchParams.get('name').slice(0, 20);
+    headers.set('X-Player-Name', name);
+    headers.set('X-Player-Avatar', String(avatarByKey(await avatarFor(env, profile.key)).gfx));
+    const stub = env.PRESENCE.get(env.PRESENCE.idFromName('family'));
     return stub.fetch(new Request(request, { headers }));
   }
 
@@ -278,12 +311,27 @@ function safeJson(text) {
 // ---- Players on one account ("Who's playing?") ----------------------------
 //
 // Kids often share one phone and one family sign-in, so an account can hold
-// up to MAX_PROFILES players, each with their own save. Only sign-ins the
-// admin marks as "picker" accounts (a shared family login) get the picker;
-// everyone else goes straight to their own game. The account's own
+// up to MAX_PROFILES players, each with their own save. Any sign-in can add
+// players (More > Switch or add player). A device remembers who last played on it;
+// sign-ins the admin marks as "picker" accounts (a shared family login) ask
+// "Who's playing?" on every visit instead. The account's own
 // player has id "main" and keeps its saves under the plain email (so saves
 // made before profiles existed stay put); the others are stored under
 // "email#id". Everything keyed by player (saves, save history) uses that key.
+
+let avatarsTableReady = false;
+
+async function ensureAvatarsTable(env) {
+  if (avatarsTableReady) return;
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS avatars (player TEXT PRIMARY KEY, avatar TEXT NOT NULL, updated_at INTEGER NOT NULL)').run();
+  avatarsTableReady = true;
+}
+
+async function avatarFor(env, player) {
+  await ensureAvatarsTable(env);
+  const row = await env.DB.prepare('SELECT avatar FROM avatars WHERE player = ?').bind(player).first();
+  return row ? row.avatar : 'default';
+}
 
 const MAX_PROFILES = 8;
 let profilesTableReady = false;
@@ -314,7 +362,6 @@ function cleanName(value) {
 }
 
 async function addProfile(request, env, email) {
-  if (!(await isPicker(env, email))) throw new HttpError(403, 'this sign-in has no player picker');
   const body = await request.json().catch(() => ({}));
   const name = cleanName(body.name);
   const profiles = await listProfiles(env, email);
@@ -329,7 +376,7 @@ async function addProfile(request, env, email) {
 // can't send headers). Missing means the account's own player.
 async function requestProfile(request, env, email, url) {
   const id = request.headers.get('X-Profile') || url.searchParams.get('profile') || 'main';
-  const profiles = id === 'main' || await isPicker(env, email) ? await listProfiles(env, email) : [];
+  const profiles = await listProfiles(env, email);
   const profile = profiles.find((p) => p.id === id);
   if (!profile) throw new HttpError(404, 'no such player on this sign-in');
   return { ...profile, key: profileKey(email, profile.id) };

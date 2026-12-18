@@ -241,7 +241,8 @@ WASM_DATA_ASM_SRCS := \
 	$(DATA_ASM_SUBDIR)/battle_scripts_1.s \
 	$(DATA_ASM_SUBDIR)/battle_scripts_2.s \
 	$(DATA_ASM_SUBDIR)/battle_ai_scripts.s \
-	$(DATA_ASM_SUBDIR)/battle_anim_scripts.s
+	$(DATA_ASM_SUBDIR)/battle_anim_scripts.s \
+	$(DATA_ASM_SUBDIR)/wasm/presence_scripts.s
 WASM_DATA_OBJS := $(patsubst $(DATA_ASM_SUBDIR)/%.s,$(WASM_OBJ_DIR)/%.o,$(WASM_DATA_ASM_SRCS))
 
 C_ASM_SRCS := $(wildcard $(C_SUBDIR)/*.s $(C_SUBDIR)/*/*.s $(C_SUBDIR)/*/*/*.s)
@@ -339,7 +340,7 @@ $(WASM_OBJ_DIR)/%.o: $(C_SUBDIR)/%.c
 	$(WASM_CC) --target=wasm32-unknown-unknown -DMODERN=1 -DWASM=1 -I $(WASM_BUILD_DIR) -I include/wasm -I include -iquote include -E $< | $(PREPROC) -i -g $(ASSETS_DIR_NAME) $< charmap.txt | $(WASM_CC) --target=wasm32-unknown-unknown -x c $(WASM_OPT_FLAGS) -Wno-incompatible-library-redeclaration -Wno-unknown-attributes -Wno-ignored-attributes -Wno-parentheses -Wno-pointer-to-int-cast -Wno-int-to-pointer-cast -Wno-builtin-requires-header -Wno-gnu-alignof-expression -Wno-unknown-escape-sequence -Wno-excess-initializers -c - -o $@
 
 $(WASM_OBJ_DIR)/%.o: $(DATA_ASM_SUBDIR)/%.s tools/wasm_asm_data.py | generated
-	@mkdir -p $(dir $@) $(WASM_BUILD_DIR)
+	@mkdir -p $(dir $@) $(dir $(WASM_BUILD_DIR)/$*.wasm.s)
 	uv run python tools/wasm_asm_data.py $< $(WASM_BUILD_DIR)/$*.wasm.s
 	$(WASM_CC) --target=wasm32-unknown-unknown -c $(WASM_BUILD_DIR)/$*.wasm.s -o $@
 

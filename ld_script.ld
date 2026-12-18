@@ -199,6 +199,8 @@ SECTIONS {
         src/battle_anim_dragon.o(.text);
         src/battle_anim_dark.o(.text);
         src/battle_anim_ground.o(.text);
+        src/battle_anim_mmz.o(.text);
+        src/battle_anim_mmz_fx.o(.text);
         src/battle_anim_normal.o(.text);
         src/battle_anim_utility_funcs.o(.text);
         src/battle_intro.o(.text);
@@ -577,6 +579,8 @@ SECTIONS {
         src/battle_anim_dragon.o(.rodata);
         src/battle_anim_dark.o(.rodata);
         src/battle_anim_ground.o(.rodata);
+        src/battle_anim_mmz.o(.rodata);
+        src/battle_anim_mmz_fx.o(.rodata);
         src/battle_anim_normal.o(.rodata);
         src/battle_anim_utility_funcs.o(.rodata);
         src/battle_intro.o(.rodata);

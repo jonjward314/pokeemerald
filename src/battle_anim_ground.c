@@ -1,5 +1,6 @@
 #include "global.h"
 #include "battle_anim.h"
+#include "battle_anim_mmz.h"
 #include "random.h"
 #include "scanline_effect.h"
 #include "task.h"
@@ -61,14 +62,15 @@ const struct SpriteTemplate gBonemerangSpriteTemplate =
 };
 
 // Zeroid's Shield Boom: an energy disc that flies out and back like Bonemerang.
+// Astra's spinning shield disc, thrown on the Bonemerang path.
 const struct SpriteTemplate gShieldBoomSpriteTemplate =
 {
-    .tileTag = ANIM_TAG_SHADOW_BALL,
-    .paletteTag = ANIM_TAG_SHADOW_BALL,
-    .oam = &gOamData_AffineNormal_ObjNormal_32x32,
-    .anims = gDummySpriteAnimTable,
+    .tileTag = ANIM_TAG_MMZ_SHIELD_BOOM_SHIELD_DISC,
+    .paletteTag = ANIM_TAG_MMZ_SHIELD_BOOM_SHIELD_DISC,
+    .oam = &gOamData_AffineOff_ObjNormal_32x32,
+    .anims = gMmzAnims_shield_boom_shield_disc_Loop,
     .images = NULL,
-    .affineAnims = sAffineAnims_Bonemerang,
+    .affineAnims = gDummySpriteAffineAnimTable,
     .callback = AnimBonemerangProjectile,
 };
 

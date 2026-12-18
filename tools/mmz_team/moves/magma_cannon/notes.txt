@@ -1,0 +1,12 @@
+Magma Cannon   /   Signature   /   Volcanic
+
+magma_blob.png (16 x 16, 2 frames)
+splash.png (32 x 32, 3 frames)
+
+Arc two molten shots toward the target. Play a short splash on each landing.
+
+magma_blob — 3 game frames per cel
+splash — 3 game frames per cel
+60 game frames per second. Read each sheet from top to bottom.
+
+1792 bytes of uncompressed 4bpp tiles for the supplied sheets.

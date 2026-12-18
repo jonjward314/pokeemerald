@@ -389,6 +389,12 @@ gCryTable::
 	cry Cry_Deoxys
 	cry Cry_Chimecho
 	cry Cry_Obsidillo
+	cry Cry_Zeroid
+	cry Cry_Verdagale
+	cry Cry_Cinderfist
+	cry Cry_Glacilance
+	cry Cry_Duskunai
+	cry Cry_Replix
 
 	.align 2
 gCryTable_Reverse::
@@ -781,3 +787,9 @@ gCryTable_Reverse::
 	cry_reverse Cry_Deoxys
 	cry_reverse Cry_Chimecho
 	cry_reverse Cry_Obsidillo
+	cry_reverse Cry_Zeroid
+	cry_reverse Cry_Verdagale
+	cry_reverse Cry_Cinderfist
+	cry_reverse Cry_Glacilance
+	cry_reverse Cry_Duskunai
+	cry_reverse Cry_Replix

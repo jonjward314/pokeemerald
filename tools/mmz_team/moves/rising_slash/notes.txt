@@ -1,0 +1,10 @@
+Rising Slash   /   Signature   /   Forceful
+
+rising_flame.png (32 x 64, 4 frames)
+
+Anchor at the feet and carry the fiery edge up through the target.
+
+rising_flame — 3 game frames per cel
+60 game frames per second. Read each sheet from top to bottom.
+
+4096 bytes of uncompressed 4bpp tiles for the supplied sheets.

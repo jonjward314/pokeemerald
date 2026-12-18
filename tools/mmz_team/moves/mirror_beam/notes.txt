@@ -1,0 +1,12 @@
+Mirror Beam   /   Signature   /   Prismatic
+
+beam_segment.png (16 x 16, 2 frames)
+mirror_shard.png (16 x 16, 2 frames)
+
+Tile the refracted beam between attacker and target. Scatter mirror chips at contact.
+
+beam_segment — 2 game frames per cel
+mirror_shard — 2 game frames per cel
+60 game frames per second. Read each sheet from top to bottom.
+
+512 bytes of uncompressed 4bpp tiles for the supplied sheets.

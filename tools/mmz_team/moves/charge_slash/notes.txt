@@ -1,0 +1,13 @@
+Charge Slash   /   Signature   /   Coiled then abrupt
+
+charge_particle.png (16 x 16, 4 frames)
+giant_slash.png (64 x 64, 4 frames)
+
+On turn one, pull the charge sprites inward. On turn two release one full-height cut.
+
+charge_particle — 4 game frames per cel
+giant_slash — 3 game frames per cel
+60 game frames per second. Read each sheet from top to bottom.
+
+8704 bytes of uncompressed 4bpp tiles for the supplied sheets.
+Release the charge particles after turn one. Stream one or two full slash frames at a time (2,048 or 4,096 bytes).

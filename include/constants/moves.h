@@ -377,9 +377,14 @@
 #define MOVE_SHADOW_STEP 369
 #define MOVE_MIRROR_BEAM 370
 #define MOVE_NOVA_CANNON 371
+#define MOVE_STORM_SEVER 372
+#define MOVE_INFERNO_FIST 373
+#define MOVE_FROZEN_TIDE 374
+#define MOVE_VOID_STRIKE 375
+#define MOVE_SERAPH_RAY 376
 
 
-#define MOVES_COUNT 372
+#define MOVES_COUNT 377
 
 // Used for checks for moves affected by Disable, Mimic, etc.
 #define MOVE_UNAVAILABLE 0xFFFF

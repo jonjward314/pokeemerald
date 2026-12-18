@@ -1485,6 +1485,26 @@ static const u8 sNovaCannonDescription[] = _(
     "Fires a blinding blast of\n"
     "light from its cannon.");
 
+static const u8 sStormSeverDescription[] = _(
+    "Rides a storm to cleave the\n"
+    "foe. High critical ratio.");
+
+static const u8 sInfernoFistDescription[] = _(
+    "An all-out blazing punch.\n"
+    "The user is also hurt.");
+
+static const u8 sFrozenTideDescription[] = _(
+    "A wave of freezing water.\n"
+    "May freeze the foe solid.");
+
+static const u8 sVoidStrikeDescription[] = _(
+    "Strikes from the void. High\n"
+    "critical-hit ratio.");
+
+static const u8 sSeraphRayDescription[] = _(
+    "A holy-looking ray of cold\n"
+    "light. May lower SP. DEF.");
+
 // MOVE_NONE is ignored in this table. Make sure to always subtract 1 before getting the right pointer.
 const u8 *const gMoveDescriptionPointers[MOVES_COUNT - 1] =
 {
@@ -1859,4 +1879,9 @@ const u8 *const gMoveDescriptionPointers[MOVES_COUNT - 1] =
     [MOVE_SHADOW_STEP - 1] = sShadowStepDescription,
     [MOVE_MIRROR_BEAM - 1] = sMirrorBeamDescription,
     [MOVE_NOVA_CANNON - 1] = sNovaCannonDescription,
+    [MOVE_STORM_SEVER - 1] = sStormSeverDescription,
+    [MOVE_INFERNO_FIST - 1] = sInfernoFistDescription,
+    [MOVE_FROZEN_TIDE - 1] = sFrozenTideDescription,
+    [MOVE_VOID_STRIKE - 1] = sVoidStrikeDescription,
+    [MOVE_SERAPH_RAY - 1] = sSeraphRayDescription,
 };

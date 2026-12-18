@@ -388,6 +388,11 @@ gBattleAnims_Moves::
 	.4byte Move_FAINT_ATTACK @ SHADOW STEP
 	.4byte Move_PSYBEAM @ MIRROR BEAM
 	.4byte Move_HYPER_BEAM @ NOVA CANNON
+	.4byte Move_AIR_CUTTER @ STORM SEVER
+	.4byte Move_BLAZE_KICK @ INFERNO FIST
+	.4byte Move_BLIZZARD @ FROZEN TIDE
+	.4byte Move_SHADOW_PUNCH @ VOID STRIKE
+	.4byte Move_PSYCHO_BOOST @ SERAPH RAY
 	.4byte Move_COUNT @ cannot be reached, because last move is Psycho Boost
 
 	.align 2

@@ -46,12 +46,17 @@ static u32 Scale(u32 value, u16 percent)
     return (u32)(((u64)value * percent) / 100);
 }
 
+// The web build passes battle EXP between the battle engine and the
+// controllers as 32 bits (see BtlController_EmitExpUpdate), so a big EXP
+// rule isn't cut off at 65535. This cap is more than a level 1 Pokemon
+// needs to reach level 100 in any growth rate, so nothing real is lost.
+#define WASM_MAX_BATTLE_EXP 2000000
+
 u32 WasmApplyExpRule(u32 exp)
 {
-    // The battle controller carries EXP as a u16.
     exp = Scale(exp, gWasmRules.expPercent);
-    if (exp > 0xFFFF)
-        exp = 0xFFFF;
+    if (exp > WASM_MAX_BATTLE_EXP)
+        exp = WASM_MAX_BATTLE_EXP;
     return exp;
 }
 

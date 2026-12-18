@@ -182,7 +182,7 @@ function cleanRules(input) {
   const out = {};
   if (!input || typeof input !== 'object') return out;
   const int = (value, min, max) => Math.min(max, Math.max(min, Math.round(Number(value))));
-  if (Number.isFinite(Number(input.expPercent))) out.expPercent = int(input.expPercent, 0, 1000);
+  if (Number.isFinite(Number(input.expPercent))) out.expPercent = int(input.expPercent, 0, 10000);
   if (Number.isFinite(Number(input.moneyPercent))) out.moneyPercent = int(input.moneyPercent, 0, 1000);
   if (Number.isFinite(Number(input.catchPercent))) out.catchPercent = int(input.catchPercent, 0, 10000);
   if (Number.isFinite(Number(input.encounterPercent))) out.encounterPercent = int(input.encounterPercent, 0, 400);

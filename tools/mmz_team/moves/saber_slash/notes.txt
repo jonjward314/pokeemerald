@@ -1,0 +1,10 @@
+Saber Slash   /   Signature   /   Precise
+
+arc.png (32 x 32, 4 frames)
+
+Sweep the green edge across the target in a single pass.
+
+arc — 3 game frames per cel
+60 game frames per second. Read each sheet from top to bottom.
+
+2048 bytes of uncompressed 4bpp tiles for the supplied sheets.

@@ -2325,3 +2325,39 @@ const u8 gObsidilloPokedexText[] = _(
     "ROUTE 113 and gobbles it up. Its inner\n"
     "fire turns the ash into glass, which\n"
     "grows into the shiny panes on its back.");
+
+const u8 gZeroidPokedexText[] = _(
+    "A mysterious android found sleeping deep\n"
+    "in NEW MAUVILLE. It fights with a beam\n"
+    "saber and buster, and dashes so fast its\n"
+    "long golden hair trails behind it.");
+
+const u8 gVerdagalePokedexText[] = _(
+    "A sky guardian that rides the storms over\n"
+    "ROUTE 119. It slices through rain with a\n"
+    "pair of leaf sabers and can glide for days\n"
+    "on its broad, leafy wings.");
+
+const u8 gCinderfistPokedexText[] = _(
+    "A hot-blooded brawler found in the FIERY\n"
+    "PATH. The magma in its giant gauntlets\n"
+    "boils over when it gets excited, so its\n"
+    "punches leave scorch marks on stone.");
+
+const u8 gGlacilancePokedexText[] = _(
+    "It guards the frozen depths of SHOAL\n"
+    "CAVE. Its lance is made of ice that never\n"
+    "melts, and it swims through freezing\n"
+    "water as gracefully as it dances.");
+
+const u8 gDuskunaiPokedexText[] = _(
+    "A silent ninja that haunts MT. PYRE. It\n"
+    "vanishes into shadows and strikes with a\n"
+    "huge spinning shuriken. Only its single\n"
+    "glowing eye gives it away in the dark.");
+
+const u8 gReplixPokedexText[] = _(
+    "A gleaming replica built to copy the\n"
+    "strongest POKEMON it meets. It waits deep\n"
+    "in VICTORY ROAD to test challengers,\n"
+    "mimicking their moves with psychic power.");

@@ -1,0 +1,13 @@
+Dragon Saber   /   Level 80   /   Decisive
+
+dragon_head.png (64 x 64, 4 frames)
+spark.png (16 x 16, 2 frames)
+
+Dash through the foe. Send the dragon along the cut, then scatter sparks from its open jaws.
+
+dragon_head — 3 game frames per cel
+spark — 2 game frames per cel
+60 game frames per second. Read each sheet from top to bottom.
+
+8448 bytes of uncompressed 4bpp tiles for the supplied sheets.
+Keep one dragon frame and the sparks resident (2,304 bytes). Stream successive dragon frames before their display ticks.

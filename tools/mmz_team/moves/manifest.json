@@ -1,0 +1,335 @@
+[
+  {
+    "move": "Dragon Saber",
+    "file": "moves/dragon_saber/dragon_head.png",
+    "w": 64,
+    "h": 64,
+    "count": 4,
+    "hold": 3,
+    "bytes": 8192
+  },
+  {
+    "move": "Dragon Saber",
+    "file": "moves/dragon_saber/spark.png",
+    "w": 16,
+    "h": 16,
+    "count": 2,
+    "hold": 2,
+    "bytes": 256
+  },
+  {
+    "move": "Storm Sever",
+    "file": "moves/storm_sever/cyclone.png",
+    "w": 32,
+    "h": 64,
+    "count": 4,
+    "hold": 3,
+    "bytes": 4096
+  },
+  {
+    "move": "Storm Sever",
+    "file": "moves/storm_sever/blade.png",
+    "w": 64,
+    "h": 64,
+    "count": 3,
+    "hold": 2,
+    "bytes": 6144
+  },
+  {
+    "move": "Inferno Fist",
+    "file": "moves/inferno_fist/fist.png",
+    "w": 64,
+    "h": 64,
+    "count": 3,
+    "hold": 3,
+    "bytes": 6144
+  },
+  {
+    "move": "Inferno Fist",
+    "file": "moves/inferno_fist/flame_burst.png",
+    "w": 32,
+    "h": 32,
+    "count": 4,
+    "hold": 3,
+    "bytes": 2048
+  },
+  {
+    "move": "Frozen Tide",
+    "file": "moves/frozen_tide/wave.png",
+    "w": 64,
+    "h": 32,
+    "count": 4,
+    "hold": 3,
+    "bytes": 4096
+  },
+  {
+    "move": "Frozen Tide",
+    "file": "moves/frozen_tide/ice_crust.png",
+    "w": 32,
+    "h": 32,
+    "count": 2,
+    "hold": 5,
+    "bytes": 1024
+  },
+  {
+    "move": "Void Strike",
+    "file": "moves/void_strike/rift.png",
+    "w": 32,
+    "h": 64,
+    "count": 4,
+    "hold": 3,
+    "bytes": 4096
+  },
+  {
+    "move": "Void Strike",
+    "file": "moves/void_strike/shadow_slash.png",
+    "w": 32,
+    "h": 32,
+    "count": 4,
+    "hold": 2,
+    "bytes": 2048
+  },
+  {
+    "move": "Seraph Ray",
+    "file": "moves/seraph_ray/halo.png",
+    "w": 64,
+    "h": 32,
+    "count": 2,
+    "hold": 5,
+    "bytes": 2048
+  },
+  {
+    "move": "Seraph Ray",
+    "file": "moves/seraph_ray/light_pillar.png",
+    "w": 16,
+    "h": 64,
+    "count": 3,
+    "hold": 3,
+    "bytes": 1536
+  },
+  {
+    "move": "Saber Slash",
+    "file": "moves/saber_slash/arc.png",
+    "w": 32,
+    "h": 32,
+    "count": 4,
+    "hold": 3,
+    "bytes": 2048
+  },
+  {
+    "move": "Buster Shot",
+    "file": "moves/buster_shot/pellet.png",
+    "w": 16,
+    "h": 16,
+    "count": 2,
+    "hold": 2,
+    "bytes": 256
+  },
+  {
+    "move": "Buster Shot",
+    "file": "moves/buster_shot/muzzle_flash.png",
+    "w": 16,
+    "h": 16,
+    "count": 2,
+    "hold": 2,
+    "bytes": 256
+  },
+  {
+    "move": "Buster Shot",
+    "file": "moves/buster_shot/pop.png",
+    "w": 16,
+    "h": 16,
+    "count": 3,
+    "hold": 2,
+    "bytes": 384
+  },
+  {
+    "move": "Dash Strike",
+    "file": "moves/dash_strike/speed_streak.png",
+    "w": 32,
+    "h": 16,
+    "count": 3,
+    "hold": 2,
+    "bytes": 768
+  },
+  {
+    "move": "Saber Combo",
+    "file": "moves/saber_combo/cross_flash.png",
+    "w": 32,
+    "h": 32,
+    "count": 3,
+    "hold": 2,
+    "bytes": 1536
+  },
+  {
+    "move": "Rising Slash",
+    "file": "moves/rising_slash/rising_flame.png",
+    "w": 32,
+    "h": 64,
+    "count": 4,
+    "hold": 3,
+    "bytes": 4096
+  },
+  {
+    "move": "Shield Boom",
+    "file": "moves/shield_boom/shield_disc.png",
+    "w": 32,
+    "h": 32,
+    "count": 4,
+    "hold": 3,
+    "bytes": 2048
+  },
+  {
+    "move": "Charge Slash",
+    "file": "moves/charge_slash/charge_particle.png",
+    "w": 16,
+    "h": 16,
+    "count": 4,
+    "hold": 4,
+    "bytes": 512
+  },
+  {
+    "move": "Charge Slash",
+    "file": "moves/charge_slash/giant_slash.png",
+    "w": 64,
+    "h": 64,
+    "count": 4,
+    "hold": 3,
+    "bytes": 8192
+  },
+  {
+    "move": "Gale Saber",
+    "file": "moves/gale_saber/wind_crescent.png",
+    "w": 32,
+    "h": 32,
+    "count": 4,
+    "hold": 2,
+    "bytes": 2048
+  },
+  {
+    "move": "Leaf Tempest",
+    "file": "moves/leaf_tempest/leaf.png",
+    "w": 16,
+    "h": 16,
+    "count": 2,
+    "hold": 3,
+    "bytes": 256
+  },
+  {
+    "move": "Leaf Tempest",
+    "file": "moves/leaf_tempest/swirl.png",
+    "w": 32,
+    "h": 32,
+    "count": 4,
+    "hold": 3,
+    "bytes": 2048
+  },
+  {
+    "move": "Burn Knuckle",
+    "file": "moves/burn_knuckle/impact.png",
+    "w": 32,
+    "h": 32,
+    "count": 3,
+    "hold": 3,
+    "bytes": 1536
+  },
+  {
+    "move": "Magma Cannon",
+    "file": "moves/magma_cannon/magma_blob.png",
+    "w": 16,
+    "h": 16,
+    "count": 2,
+    "hold": 3,
+    "bytes": 256
+  },
+  {
+    "move": "Magma Cannon",
+    "file": "moves/magma_cannon/splash.png",
+    "w": 32,
+    "h": 32,
+    "count": 3,
+    "hold": 3,
+    "bytes": 1536
+  },
+  {
+    "move": "Frost Lance",
+    "file": "moves/frost_lance/ice_lance.png",
+    "w": 64,
+    "h": 32,
+    "count": 2,
+    "hold": 3,
+    "bytes": 2048
+  },
+  {
+    "move": "Frost Lance",
+    "file": "moves/frost_lance/frost_shard.png",
+    "w": 8,
+    "h": 8,
+    "count": 2,
+    "hold": 2,
+    "bytes": 64
+  },
+  {
+    "move": "Tidal Spiral",
+    "file": "moves/tidal_spiral/spiral.png",
+    "w": 32,
+    "h": 32,
+    "count": 4,
+    "hold": 3,
+    "bytes": 2048
+  },
+  {
+    "move": "Shuriken",
+    "file": "moves/shuriken/shuriken.png",
+    "w": 16,
+    "h": 16,
+    "count": 2,
+    "hold": 2,
+    "bytes": 256
+  },
+  {
+    "move": "Shadow Step",
+    "file": "moves/shadow_step/wisp.png",
+    "w": 32,
+    "h": 32,
+    "count": 3,
+    "hold": 3,
+    "bytes": 1536
+  },
+  {
+    "move": "Mirror Beam",
+    "file": "moves/mirror_beam/beam_segment.png",
+    "w": 16,
+    "h": 16,
+    "count": 2,
+    "hold": 2,
+    "bytes": 256
+  },
+  {
+    "move": "Mirror Beam",
+    "file": "moves/mirror_beam/mirror_shard.png",
+    "w": 16,
+    "h": 16,
+    "count": 2,
+    "hold": 2,
+    "bytes": 256
+  },
+  {
+    "move": "Nova Cannon",
+    "file": "moves/nova_cannon/charge_orb.png",
+    "w": 32,
+    "h": 32,
+    "count": 3,
+    "hold": 4,
+    "bytes": 1536
+  },
+  {
+    "move": "Nova Cannon",
+    "file": "moves/nova_cannon/blast.png",
+    "w": 32,
+    "h": 32,
+    "count": 2,
+    "hold": 3,
+    "bytes": 1024
+  }
+]

@@ -1,0 +1,13 @@
+Void Strike   /   Level 80   /   Unnerving
+
+rift.png (32 x 64, 4 frames)
+shadow_slash.png (32 x 32, 4 frames)
+
+Open the rift behind the foe. Start the slash at peak width and let the rift snap shut.
+
+rift — 3 game frames per cel
+shadow_slash — 2 game frames per cel
+60 game frames per second. Read each sheet from top to bottom.
+
+6144 bytes of uncompressed 4bpp tiles for the supplied sheets.
+Keep one rift cel (1,024 bytes) alongside the full slash (2,048 bytes). Swap rift tiles at cel boundaries.

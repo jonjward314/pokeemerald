@@ -461,6 +461,28 @@ void PlayCryInternal(u16 species, s8 pan, s8 volume, u8 priority, u8 mode)
         break;
     }
 
+    // The Zero team's cries are spoken lines up to about 2.3 seconds long.
+    // Give them room to finish and keep the voice at its natural pitch;
+    // the faint, roar, growl and echo modes keep their usual effects.
+    if (species + 1 >= SPECIES_ZEROID && species + 1 <= SPECIES_REPLIX)
+    {
+        switch (mode)
+        {
+        case CRY_MODE_NORMAL:
+        case CRY_MODE_DOUBLES:
+        case CRY_MODE_ENCOUNTER:
+        case CRY_MODE_HIGH_PITCH:
+            length = 160;
+            pitch = 15360;
+            chorus = 0;
+            break;
+        case CRY_MODE_WEAK:
+        case CRY_MODE_WEAK_DOUBLES:
+            length = 160;
+            break;
+        }
+    }
+
     SetPokemonCryVolume(volume);
     SetPokemonCryPanpot(pan);
     SetPokemonCryPitch(pitch);

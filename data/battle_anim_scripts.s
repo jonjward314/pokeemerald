@@ -393,6 +393,7 @@ gBattleAnims_Moves::
 	.4byte Move_BLIZZARD @ FROZEN TIDE
 	.4byte Move_SHADOW_PUNCH @ VOID STRIKE
 	.4byte Move_PSYCHO_BOOST @ SERAPH RAY
+	.4byte Move_DRAGON_SABER
 	.4byte Move_COUNT @ cannot be reached, because last move is Psycho Boost
 
 	.align 2
@@ -10082,6 +10083,10 @@ Move_SHIELD_BOOM:
 	clearmonbg ANIM_DEF_PARTNER
 	blendoff
 	end
+
+@ Zeroid's capstone: the full-power second half of Charge Slash, in one turn.
+Move_DRAGON_SABER:
+	goto ChargeSlashUnleash
 
 Move_CHARGE_SLASH:
 	choosetwoturnanim ChargeSlashSetUp, ChargeSlashUnleash

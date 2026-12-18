@@ -382,9 +382,10 @@
 #define MOVE_FROZEN_TIDE 374
 #define MOVE_VOID_STRIKE 375
 #define MOVE_SERAPH_RAY 376
+#define MOVE_DRAGON_SABER 377
 
 
-#define MOVES_COUNT 377
+#define MOVES_COUNT 378
 
 // Used for checks for moves affected by Disable, Mimic, etc.
 #define MOVE_UNAVAILABLE 0xFFFF

@@ -1505,6 +1505,10 @@ static const u8 sSeraphRayDescription[] = _(
     "A holy-looking ray of cold\n"
     "light. May lower SP. DEF.");
 
+static const u8 sDragonSaberDescription[] = _(
+    "A blazing dragon-power saber\n"
+    "strike. High critical ratio.");
+
 // MOVE_NONE is ignored in this table. Make sure to always subtract 1 before getting the right pointer.
 const u8 *const gMoveDescriptionPointers[MOVES_COUNT - 1] =
 {
@@ -1884,4 +1888,5 @@ const u8 *const gMoveDescriptionPointers[MOVES_COUNT - 1] =
     [MOVE_FROZEN_TIDE - 1] = sFrozenTideDescription,
     [MOVE_VOID_STRIKE - 1] = sVoidStrikeDescription,
     [MOVE_SERAPH_RAY - 1] = sSeraphRayDescription,
+    [MOVE_DRAGON_SABER - 1] = sDragonSaberDescription,
 };

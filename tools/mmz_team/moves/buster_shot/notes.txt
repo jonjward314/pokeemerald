@@ -1,0 +1,14 @@
+Buster Shot   /   Signature   /   Crisp
+
+pellet.png (16 x 16, 2 frames)
+muzzle_flash.png (16 x 16, 2 frames)
+pop.png (16 x 16, 3 frames)
+
+Fire from the wrist. Loop the pellet in flight and switch to the pop at contact.
+
+pellet — 2 game frames per cel
+muzzle_flash — 2 game frames per cel
+pop — 2 game frames per cel
+60 game frames per second. Read each sheet from top to bottom.
+
+896 bytes of uncompressed 4bpp tiles for the supplied sheets.

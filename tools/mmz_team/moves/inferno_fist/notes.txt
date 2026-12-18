@@ -1,0 +1,13 @@
+Inferno Fist   /   Level 80   /   Explosive
+
+fist.png (64 x 64, 3 frames)
+flame_burst.png (32 x 32, 4 frames)
+
+Punch forward, recoil at contact and erupt from the ground under the target.
+
+fist — 3 game frames per cel
+flame_burst — 3 game frames per cel
+60 game frames per second. Read each sheet from top to bottom.
+
+8192 bytes of uncompressed 4bpp tiles for the supplied sheets.
+Use one fist frame at a time (2,048 bytes) alongside the full burst (2,048 bytes). Swap the fist tiles at cel boundaries.

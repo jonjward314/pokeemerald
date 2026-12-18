@@ -1,0 +1,13 @@
+Storm Sever   /   Level 80   /   Overwhelming
+
+cyclone.png (32 x 64, 4 frames)
+blade.png (64 x 64, 3 frames)
+
+Dim the field. Loop the funnel twice, sweep the leaf blade down across it, then shake the target.
+
+cyclone — 3 game frames per cel
+blade — 2 game frames per cel
+60 game frames per second. Read each sheet from top to bottom.
+
+10240 bytes of uncompressed 4bpp tiles for the supplied sheets.
+Play the cyclone alone (4,096 bytes). Release it before switching to the blade. Stream the blade one frame at a time (2,048 bytes).

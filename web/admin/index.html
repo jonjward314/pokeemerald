@@ -92,6 +92,17 @@
           <label class="switch"><input type="checkbox" name="dayNight" /> Darken outdoor areas in the evening and at night</label>
         </fieldset>
 
+        <fieldset data-rule="holiday">
+          <legend>Holiday mode</legend>
+          <label class="override"><input type="checkbox" data-override /> Set for this player</label>
+          <div class="radio-list">
+            <label><input type="radio" name="holiday" value="auto" /> On from December 1 to New Year's Day</label>
+            <label><input type="radio" name="holiday" value="on" /> On now</label>
+            <label><input type="radio" name="holiday" value="off" /> Off</label>
+          </div>
+          <p class="hint">Holiday mode brings snow and Christmas lights, Prof. Birch's call about legendary Pokémon, legendaries and Kanto/Johto starters in the wild (likelier each day played, and every 25th wild battle is a legendary until they catch one), and Mom's present from Christmas Day on. With "On now", Mom has her present any day, once a year.</p>
+        </fieldset>
+
         <div class="actions">
           <button type="submit" class="primary" id="save">Save rules</button>
           <button type="button" class="ghost danger" id="clear-player" hidden>Remove this player's rules</button>

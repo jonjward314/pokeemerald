@@ -7,9 +7,12 @@
 //   PokeNav: legendary Pokemon from faraway regions have been seen in Hoenn.
 // - From then on (for good, it's saved), the Pokemon in sSightings turn up
 //   in the wild at the places below, until that save has caught one.
-// - Each different day the player plays in the season makes legendaries a
-//   little more likely (+0.5% per day, up to +10% after 20 days). The count
-//   starts over the next December.
+// - Each different day the player plays in the season makes legendaries
+//   more likely (+2% per day, up to +20% after 10 days). Missed days don't
+//   lose anything; the count only starts over the next December.
+// - Safety net: until the player has caught one of these legendaries,
+//   every 25th wild encounter (grass, caves or surfing, anywhere) in the
+//   season is a legendary they haven't caught, at about the area's level.
 // - From Christmas Day to New Year's Day, Mom has a present once a year.
 //
 // The scripts are in data/wasm/holiday_scripts.s.
@@ -39,10 +42,12 @@
 #define VAR_WASM_GIFT_YEAR       VAR_UNUSED_0x404E // last Christmas Mom gave a present
 #define VAR_WASM_SEASON_DAYS     VAR_UNUSED_0x4083 // days played this holiday season
 #define VAR_WASM_LAST_DAY        VAR_UNUSED_0x408B // last day played (days since 2000)
+#define VAR_WASM_PITY            VAR_UNUSED_0x4091 // wild encounters since the last legendary
 
 // Legendary odds bonus, in tenths of a percent.
-#define BONUS_PER_DAY  5   // +0.5% for each day played
-#define MAX_BONUS      100 // up to +10%
+#define BONUS_PER_DAY  20  // +2% for each day played
+#define MAX_BONUS      200 // up to +20%
+#define PITY_ENCOUNTERS 25 // safety net: every 25th wild encounter
 
 extern const u8 WasmHoliday_EventScript_LegendaryCall[];
 extern const u8 WasmHoliday_EventScript_MomGift[];
@@ -176,14 +181,49 @@ static void CountSeasonDay(void)
     VarSet(VAR_WASM_LAST_DAY, today);
 }
 
-bool8 WasmHolidayWildMon(bool8 water, u16 *species, u8 *level)
+static bool8 CaughtAnyLegendary(void)
 {
     u32 i;
-    u16 map;
 
-    if (!FlagGet(FLAG_WASM_LEGENDARY_CALL))
-        return FALSE;
-    map = (gSaveBlock1Ptr->location.mapGroup << 8) | (u8)gSaveBlock1Ptr->location.mapNum;
+    for (i = 0; i < ARRAY_COUNT(sSightings); i++)
+        if (sSightings[i].legendary && AlreadyCaught(sSightings[i].species))
+            return TRUE;
+    return FALSE;
+}
+
+// The safety net's pick: a random legendary this save hasn't caught.
+static u16 RandomUncaughtLegendary(void)
+{
+    u16 choices[ARRAY_COUNT(sSightings)];
+    u32 i, j, count = 0;
+
+    for (i = 0; i < ARRAY_COUNT(sSightings); i++)
+    {
+        if (!sSightings[i].legendary || AlreadyCaught(sSightings[i].species))
+            continue;
+        for (j = 0; j < count && choices[j] != sSightings[i].species; j++)
+            ;
+        if (j == count)
+            choices[count++] = sSightings[i].species;
+    }
+    return count ? choices[Random() % count] : SPECIES_NONE;
+}
+
+static bool8 IsSightingLegendary(u16 species)
+{
+    u32 i;
+
+    for (i = 0; i < ARRAY_COUNT(sSightings); i++)
+        if (sSightings[i].legendary && sSightings[i].species == species)
+            return TRUE;
+    return FALSE;
+}
+
+static bool8 TrySighting(bool8 water, u16 *species, u8 *level)
+{
+    u32 i;
+    u16 map = (gSaveBlock1Ptr->location.mapGroup << 8) | (u8)gSaveBlock1Ptr->location.mapNum;
+
     for (i = 0; i < ARRAY_COUNT(sSightings); i++)
     {
         const struct Sighting *sighting = &sSightings[i];
@@ -196,6 +236,41 @@ bool8 WasmHolidayWildMon(bool8 water, u16 *species, u8 *level)
         return TRUE;
     }
     return FALSE;
+}
+
+// The safety net: counts wild encounters in the season until the player
+// has caught a legendary, and makes every PITY_ENCOUNTERS-th one a legendary
+// at the area's level plus 5.
+static bool8 TrySafetyNet(u16 *species, u8 *level)
+{
+    u16 pity;
+    u16 legendary;
+
+    if (!InHolidaySeason() || CaughtAnyLegendary())
+        return FALSE;
+    pity = VarGet(VAR_WASM_PITY) + 1;
+    if (pity < PITY_ENCOUNTERS || (legendary = RandomUncaughtLegendary()) == SPECIES_NONE)
+    {
+        VarSet(VAR_WASM_PITY, pity);
+        return FALSE;
+    }
+    *species = legendary;
+    *level = *level + 5 > MAX_LEVEL ? MAX_LEVEL : *level + 5;
+    return TRUE;
+}
+
+bool8 WasmHolidayWildMon(bool8 water, u16 *species, u8 *level)
+{
+    bool8 found;
+
+    if (!FlagGet(FLAG_WASM_LEGENDARY_CALL))
+        return FALSE;
+    found = TrySighting(water, species, level);
+    if (!found)
+        found = TrySafetyNet(species, level);
+    if (found && IsSightingLegendary(*species))
+        VarSet(VAR_WASM_PITY, 0);
+    return found;
 }
 
 // Mew only obeys if it came from an event, so mark the wild one as such.

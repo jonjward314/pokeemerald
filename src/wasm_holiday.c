@@ -10,10 +10,10 @@
 // - From then on (in holiday mode), the Pokemon in sSightings turn up
 //   in the wild at the places below, until that save has caught one.
 // - Each different day the player plays in holiday mode makes legendaries
-//   more likely (+2% per day, up to +20% after 10 days). Missed days don't
+//   more likely (+3% per day, up to +30% after 10 days). Missed days don't
 //   lose anything; the count only starts over the next December.
-// - Safety net: until the player has caught one of these legendaries,
-//   every 25th wild encounter (grass, caves or surfing, anywhere) is a legendary they haven't caught, at about the area's level.
+// - Safety net: every 10th wild encounter (grass, caves or surfing,
+//   anywhere) is a legendary they haven't caught, at about the area's level.
 // - From Christmas Day to New Year's Day (or any day the admin has holiday
 //   mode switched on), Mom has a present once a year.
 //
@@ -47,9 +47,9 @@
 #define VAR_WASM_PITY            VAR_UNUSED_0x4091 // wild encounters since the last legendary
 
 // Legendary odds bonus, in tenths of a percent.
-#define BONUS_PER_DAY  20  // +2% for each day played
-#define MAX_BONUS      200 // up to +20%
-#define PITY_ENCOUNTERS 25 // safety net: every 25th wild encounter
+#define BONUS_PER_DAY  30  // +3% for each day played
+#define MAX_BONUS      300 // up to +30%
+#define PITY_ENCOUNTERS 10 // safety net: every 10th wild encounter
 
 extern const u8 WasmHoliday_EventScript_LegendaryCall[];
 extern const u8 WasmHoliday_EventScript_MomGift[];
@@ -76,24 +76,24 @@ static const struct Sighting sSightings[] = {
     { MAP_ROUTE116,          FALSE, 5, FALSE, SPECIES_CYNDAQUIL,  7,  9 },
     { MAP_ROUTE117,          FALSE, 5, FALSE, SPECIES_SQUIRTLE,  12, 14 },
     // Legendaries
-    { MAP_ROUTE110,          FALSE, 2, TRUE,  SPECIES_RAIKOU,    22, 24 },
-    { MAP_FIERY_PATH,        FALSE, 2, TRUE,  SPECIES_MOLTRES,   28, 30 },
-    { MAP_JAGGED_PASS,       FALSE, 2, TRUE,  SPECIES_ENTEI,     30, 32 },
-    { MAP_NEW_MAUVILLE_INSIDE, FALSE, 2, TRUE,  SPECIES_ZAPDOS,  32, 34 },
-    { MAP_ROUTE119,          FALSE, 1, TRUE,  SPECIES_CELEBI,    33, 35 },
-    { MAP_ROUTE120,          TRUE,  2, TRUE,  SPECIES_SUICUNE,   35, 37 },
-    { MAP_ROUTE121,          FALSE, 1, TRUE,  SPECIES_MEW,       38, 40 },
-    { MAP_MT_PYRE_EXTERIOR,  FALSE, 1, TRUE,  SPECIES_HO_OH,     42, 44 },
-    { MAP_MT_PYRE_SUMMIT,    FALSE, 1, TRUE,  SPECIES_HO_OH,     42, 44 },
-    { MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM, FALSE, 2, TRUE,  SPECIES_ARTICUNO, 42, 44 },
-    { MAP_SHOAL_CAVE_LOW_TIDE_INNER_ROOM,    FALSE, 2, TRUE,  SPECIES_ARTICUNO, 42, 44 },
-    { MAP_SHOAL_CAVE_LOW_TIDE_STAIRS_ROOM,   FALSE, 2, TRUE,  SPECIES_ARTICUNO, 42, 44 },
-    { MAP_SHOAL_CAVE_LOW_TIDE_LOWER_ROOM,    FALSE, 2, TRUE,  SPECIES_ARTICUNO, 42, 44 },
-    { MAP_SHOAL_CAVE_LOW_TIDE_ICE_ROOM,      FALSE, 2, TRUE,  SPECIES_ARTICUNO, 42, 44 },
-    { MAP_ROUTE128,          TRUE,  1, TRUE,  SPECIES_LUGIA,     50, 52 },
-    { MAP_VICTORY_ROAD_1F,   FALSE, 1, TRUE,  SPECIES_MEWTWO,    60, 62 },
-    { MAP_VICTORY_ROAD_B1F,  FALSE, 1, TRUE,  SPECIES_MEWTWO,    60, 62 },
-    { MAP_VICTORY_ROAD_B2F,  FALSE, 1, TRUE,  SPECIES_MEWTWO,    60, 62 },
+    { MAP_ROUTE110,          FALSE, 5, TRUE,  SPECIES_RAIKOU,    22, 24 },
+    { MAP_FIERY_PATH,        FALSE, 5, TRUE,  SPECIES_MOLTRES,   28, 30 },
+    { MAP_JAGGED_PASS,       FALSE, 5, TRUE,  SPECIES_ENTEI,     30, 32 },
+    { MAP_NEW_MAUVILLE_INSIDE, FALSE, 5, TRUE,  SPECIES_ZAPDOS,  32, 34 },
+    { MAP_ROUTE119,          FALSE, 5, TRUE,  SPECIES_CELEBI,    33, 35 },
+    { MAP_ROUTE120,          TRUE,  5, TRUE,  SPECIES_SUICUNE,   35, 37 },
+    { MAP_ROUTE121,          FALSE, 5, TRUE,  SPECIES_MEW,       38, 40 },
+    { MAP_MT_PYRE_EXTERIOR,  FALSE, 5, TRUE,  SPECIES_HO_OH,     42, 44 },
+    { MAP_MT_PYRE_SUMMIT,    FALSE, 5, TRUE,  SPECIES_HO_OH,     42, 44 },
+    { MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM, FALSE, 5, TRUE,  SPECIES_ARTICUNO, 42, 44 },
+    { MAP_SHOAL_CAVE_LOW_TIDE_INNER_ROOM,    FALSE, 5, TRUE,  SPECIES_ARTICUNO, 42, 44 },
+    { MAP_SHOAL_CAVE_LOW_TIDE_STAIRS_ROOM,   FALSE, 5, TRUE,  SPECIES_ARTICUNO, 42, 44 },
+    { MAP_SHOAL_CAVE_LOW_TIDE_LOWER_ROOM,    FALSE, 5, TRUE,  SPECIES_ARTICUNO, 42, 44 },
+    { MAP_SHOAL_CAVE_LOW_TIDE_ICE_ROOM,      FALSE, 5, TRUE,  SPECIES_ARTICUNO, 42, 44 },
+    { MAP_ROUTE128,          TRUE,  5, TRUE,  SPECIES_LUGIA,     50, 52 },
+    { MAP_VICTORY_ROAD_1F,   FALSE, 5, TRUE,  SPECIES_MEWTWO,    60, 62 },
+    { MAP_VICTORY_ROAD_B1F,  FALSE, 5, TRUE,  SPECIES_MEWTWO,    60, 62 },
+    { MAP_VICTORY_ROAD_B2F,  FALSE, 5, TRUE,  SPECIES_MEWTWO,    60, 62 },
 };
 
 // The game clock's date (local time from the page, see gWasmRules).
@@ -181,16 +181,6 @@ static void CountSeasonDay(void)
     VarSet(VAR_WASM_LAST_DAY, today);
 }
 
-static bool8 CaughtAnyLegendary(void)
-{
-    u32 i;
-
-    for (i = 0; i < ARRAY_COUNT(sSightings); i++)
-        if (sSightings[i].legendary && AlreadyCaught(sSightings[i].species))
-            return TRUE;
-    return FALSE;
-}
-
 // The safety net's pick: a random legendary this save hasn't caught.
 static u16 RandomUncaughtLegendary(void)
 {
@@ -238,15 +228,15 @@ static bool8 TrySighting(bool8 water, u16 *species, u8 *level)
     return FALSE;
 }
 
-// The safety net: counts wild encounters in the season until the player
-// has caught a legendary, and makes every PITY_ENCOUNTERS-th one a legendary
-// at the area's level plus 5.
+// The safety net: counts wild encounters in holiday mode and makes every
+// PITY_ENCOUNTERS-th one a legendary the player hasn't caught yet, at the
+// area's level plus 5.
 static bool8 TrySafetyNet(u16 *species, u8 *level)
 {
     u16 pity;
     u16 legendary;
 
-    if (!HolidayMode() || CaughtAnyLegendary())
+    if (!HolidayMode())
         return FALSE;
     pity = VarGet(VAR_WASM_PITY) + 1;
     if (pity < PITY_ENCOUNTERS || (legendary = RandomUncaughtLegendary()) == SPECIES_NONE)

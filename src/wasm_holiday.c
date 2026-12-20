@@ -7,6 +7,9 @@
 //   PokeNav: legendary Pokemon from faraway regions have been seen in Hoenn.
 // - From then on (for good, it's saved), the Pokemon in sSightings turn up
 //   in the wild at the places below, until that save has caught one.
+// - Each different day the player plays in the season makes legendaries a
+//   little more likely (+0.5% per day, up to +10% after 20 days). The count
+//   starts over the next December.
 // - From Christmas Day to New Year's Day, Mom has a present once a year.
 //
 // The scripts are in data/wasm/holiday_scripts.s.
@@ -34,6 +37,12 @@
 // Saved in the game's own unused flag and var, so it travels with the save.
 #define FLAG_WASM_LEGENDARY_CALL FLAG_UNUSED_0x020 // Birch has called
 #define VAR_WASM_GIFT_YEAR       VAR_UNUSED_0x404E // last Christmas Mom gave a present
+#define VAR_WASM_SEASON_DAYS     VAR_UNUSED_0x4083 // days played this holiday season
+#define VAR_WASM_LAST_DAY        VAR_UNUSED_0x408B // last day played (days since 2000)
+
+// Legendary odds bonus, in tenths of a percent.
+#define BONUS_PER_DAY  5   // +0.5% for each day played
+#define MAX_BONUS      100 // up to +10%
 
 extern const u8 WasmHoliday_EventScript_LegendaryCall[];
 extern const u8 WasmHoliday_EventScript_MomGift[];
@@ -43,6 +52,7 @@ struct Sighting
     u16 map;      // MAP_* (group << 8 | num)
     bool8 water;  // FALSE = grass or cave, TRUE = surfing
     u8 percent;   // chance that a wild encounter there is this Pokemon
+    bool8 legendary; // gets the days-played bonus
     u16 species;
     u8 minLevel;
     u8 maxLevel;
@@ -52,31 +62,31 @@ struct Sighting
 // come early; legendaries sit a bit above the level of the area around them.
 static const struct Sighting sSightings[] = {
     // Starters from Kanto and Johto
-    { MAP_ROUTE102,          FALSE, 5, SPECIES_BULBASAUR,  5,  7 },
-    { MAP_ROUTE103,          FALSE, 5, SPECIES_TOTODILE,   5,  7 },
-    { MAP_ROUTE104,          FALSE, 5, SPECIES_CHARMANDER, 6,  8 },
-    { MAP_PETALBURG_WOODS,   FALSE, 5, SPECIES_CHIKORITA,  6,  8 },
-    { MAP_ROUTE116,          FALSE, 5, SPECIES_CYNDAQUIL,  7,  9 },
-    { MAP_ROUTE117,          FALSE, 5, SPECIES_SQUIRTLE,  12, 14 },
+    { MAP_ROUTE102,          FALSE, 5, FALSE, SPECIES_BULBASAUR,  5,  7 },
+    { MAP_ROUTE103,          FALSE, 5, FALSE, SPECIES_TOTODILE,   5,  7 },
+    { MAP_ROUTE104,          FALSE, 5, FALSE, SPECIES_CHARMANDER, 6,  8 },
+    { MAP_PETALBURG_WOODS,   FALSE, 5, FALSE, SPECIES_CHIKORITA,  6,  8 },
+    { MAP_ROUTE116,          FALSE, 5, FALSE, SPECIES_CYNDAQUIL,  7,  9 },
+    { MAP_ROUTE117,          FALSE, 5, FALSE, SPECIES_SQUIRTLE,  12, 14 },
     // Legendaries
-    { MAP_ROUTE110,          FALSE, 2, SPECIES_RAIKOU,    22, 24 },
-    { MAP_FIERY_PATH,        FALSE, 2, SPECIES_MOLTRES,   28, 30 },
-    { MAP_JAGGED_PASS,       FALSE, 2, SPECIES_ENTEI,     30, 32 },
-    { MAP_NEW_MAUVILLE_INSIDE, FALSE, 2, SPECIES_ZAPDOS,  32, 34 },
-    { MAP_ROUTE119,          FALSE, 1, SPECIES_CELEBI,    33, 35 },
-    { MAP_ROUTE120,          TRUE,  2, SPECIES_SUICUNE,   35, 37 },
-    { MAP_ROUTE121,          FALSE, 1, SPECIES_MEW,       38, 40 },
-    { MAP_MT_PYRE_EXTERIOR,  FALSE, 1, SPECIES_HO_OH,     42, 44 },
-    { MAP_MT_PYRE_SUMMIT,    FALSE, 1, SPECIES_HO_OH,     42, 44 },
-    { MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM, FALSE, 2, SPECIES_ARTICUNO, 42, 44 },
-    { MAP_SHOAL_CAVE_LOW_TIDE_INNER_ROOM,    FALSE, 2, SPECIES_ARTICUNO, 42, 44 },
-    { MAP_SHOAL_CAVE_LOW_TIDE_STAIRS_ROOM,   FALSE, 2, SPECIES_ARTICUNO, 42, 44 },
-    { MAP_SHOAL_CAVE_LOW_TIDE_LOWER_ROOM,    FALSE, 2, SPECIES_ARTICUNO, 42, 44 },
-    { MAP_SHOAL_CAVE_LOW_TIDE_ICE_ROOM,      FALSE, 2, SPECIES_ARTICUNO, 42, 44 },
-    { MAP_ROUTE128,          TRUE,  1, SPECIES_LUGIA,     50, 52 },
-    { MAP_VICTORY_ROAD_1F,   FALSE, 1, SPECIES_MEWTWO,    60, 62 },
-    { MAP_VICTORY_ROAD_B1F,  FALSE, 1, SPECIES_MEWTWO,    60, 62 },
-    { MAP_VICTORY_ROAD_B2F,  FALSE, 1, SPECIES_MEWTWO,    60, 62 },
+    { MAP_ROUTE110,          FALSE, 2, TRUE,  SPECIES_RAIKOU,    22, 24 },
+    { MAP_FIERY_PATH,        FALSE, 2, TRUE,  SPECIES_MOLTRES,   28, 30 },
+    { MAP_JAGGED_PASS,       FALSE, 2, TRUE,  SPECIES_ENTEI,     30, 32 },
+    { MAP_NEW_MAUVILLE_INSIDE, FALSE, 2, TRUE,  SPECIES_ZAPDOS,  32, 34 },
+    { MAP_ROUTE119,          FALSE, 1, TRUE,  SPECIES_CELEBI,    33, 35 },
+    { MAP_ROUTE120,          TRUE,  2, TRUE,  SPECIES_SUICUNE,   35, 37 },
+    { MAP_ROUTE121,          FALSE, 1, TRUE,  SPECIES_MEW,       38, 40 },
+    { MAP_MT_PYRE_EXTERIOR,  FALSE, 1, TRUE,  SPECIES_HO_OH,     42, 44 },
+    { MAP_MT_PYRE_SUMMIT,    FALSE, 1, TRUE,  SPECIES_HO_OH,     42, 44 },
+    { MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM, FALSE, 2, TRUE,  SPECIES_ARTICUNO, 42, 44 },
+    { MAP_SHOAL_CAVE_LOW_TIDE_INNER_ROOM,    FALSE, 2, TRUE,  SPECIES_ARTICUNO, 42, 44 },
+    { MAP_SHOAL_CAVE_LOW_TIDE_STAIRS_ROOM,   FALSE, 2, TRUE,  SPECIES_ARTICUNO, 42, 44 },
+    { MAP_SHOAL_CAVE_LOW_TIDE_LOWER_ROOM,    FALSE, 2, TRUE,  SPECIES_ARTICUNO, 42, 44 },
+    { MAP_SHOAL_CAVE_LOW_TIDE_ICE_ROOM,      FALSE, 2, TRUE,  SPECIES_ARTICUNO, 42, 44 },
+    { MAP_ROUTE128,          TRUE,  1, TRUE,  SPECIES_LUGIA,     50, 52 },
+    { MAP_VICTORY_ROAD_1F,   FALSE, 1, TRUE,  SPECIES_MEWTWO,    60, 62 },
+    { MAP_VICTORY_ROAD_B1F,  FALSE, 1, TRUE,  SPECIES_MEWTWO,    60, 62 },
+    { MAP_VICTORY_ROAD_B2F,  FALSE, 1, TRUE,  SPECIES_MEWTWO,    60, 62 },
 };
 
 // The game clock's date (local time from the page, see gWasmRules).
@@ -131,6 +141,41 @@ static bool8 AlreadyCaught(u16 species)
     return GetSetPokedexFlag(SpeciesToNationalPokedexNum(species), FLAG_GET_CAUGHT);
 }
 
+// Chance in tenths of a percent.
+static u32 Chance(const struct Sighting *sighting)
+{
+    u32 chance = sighting->percent * 10;
+    u32 bonus;
+
+    if (sighting->legendary)
+    {
+        bonus = VarGet(VAR_WASM_SEASON_DAYS) * BONUS_PER_DAY;
+        chance += bonus > MAX_BONUS ? MAX_BONUS : bonus;
+    }
+    return chance;
+}
+
+// Counts each different day played in the holiday season. A gap of more
+// than 40 days means last season's count, so it starts over.
+static void CountSeasonDay(void)
+{
+    u16 today, last, days;
+
+    if (!InHolidaySeason())
+        return;
+    today = gWasmRules.hostSeconds / 86400;
+    last = VarGet(VAR_WASM_LAST_DAY);
+    if (today == last)
+        return;
+    days = VarGet(VAR_WASM_SEASON_DAYS);
+    if (last == 0 || today < last || today - last > 40)
+        days = 0;
+    if (days < 0xFF)
+        days++;
+    VarSet(VAR_WASM_SEASON_DAYS, days);
+    VarSet(VAR_WASM_LAST_DAY, today);
+}
+
 bool8 WasmHolidayWildMon(bool8 water, u16 *species, u8 *level)
 {
     u32 i;
@@ -144,7 +189,7 @@ bool8 WasmHolidayWildMon(bool8 water, u16 *species, u8 *level)
         const struct Sighting *sighting = &sSightings[i];
         if (sighting->map != map || sighting->water != water)
             continue;
-        if (AlreadyCaught(sighting->species) || Random() % 100 >= sighting->percent)
+        if (AlreadyCaught(sighting->species) || Random() % 1000 >= Chance(sighting))
             return FALSE;
         *species = sighting->species;
         *level = sighting->minLevel + Random() % (sighting->maxLevel - sighting->minLevel + 1);
@@ -165,7 +210,10 @@ void WasmHolidayAfterCreateWildMon(void)
 // Checked on each step, next to the game's own trainer calls.
 bool8 WasmTryHolidayCall(void)
 {
-    if (FlagGet(FLAG_WASM_LEGENDARY_CALL) || !FlagGet(FLAG_SYS_POKEMON_GET))
+    if (!FlagGet(FLAG_SYS_POKEMON_GET))
+        return FALSE;
+    CountSeasonDay();
+    if (FlagGet(FLAG_WASM_LEGENDARY_CALL))
         return FALSE;
     if (!IsMapTypeOutdoors(gMapHeader.mapType) || !InHolidaySeason())
         return FALSE;

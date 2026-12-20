@@ -8,7 +8,10 @@
 #include "main.h"
 #include "overworld.h"
 #include "random.h"
+#include "script.h"
 #include "rtc.h"
+#include "field_weather.h"
+#include "constants/weather.h"
 #include "wasm_rules.h"
 
 struct WasmRules gWasmRules = {
@@ -19,6 +22,7 @@ struct WasmRules gWasmRules = {
     .dayNight = 0,
     .hostSeconds = 0,
     .catchPercent = 100,
+    .snow = 0,
 };
 
 struct WasmEncounterOverride gWasmEncounterOverrides[WASM_ENCOUNTER_OVERRIDE_MAPS];
@@ -153,6 +157,40 @@ u8 WasmDayNightPhase(void)
     if (hour >= 18)
         return 2;
     return 0;
+}
+
+// Holiday snow: while the page turns snow on, outdoor maps whose weather
+// is ordinary (clear, sunny, cloudy or plain rain) get the game's own
+// snowfall instead. Story weather (storms, fog, ash, sandstorms, the
+// Groudon/Kyogre weather, underwater) is left alone, and so is indoors.
+u8 WasmSeasonalWeather(u8 weather)
+{
+    if (!gWasmRules.snow || !IsMapTypeOutdoors(gMapHeader.mapType))
+        return weather;
+
+    switch (weather)
+    {
+    case WEATHER_NONE:
+    case WEATHER_SUNNY_CLOUDS:
+    case WEATHER_SUNNY:
+    case WEATHER_RAIN:
+        return WEATHER_SNOW;
+    default:
+        return weather;
+    }
+}
+
+// Called by the page when the snow rule changes, so it starts or stops
+// on the map you are standing on instead of at the next door. Returns
+// FALSE while it can't (a menu, a battle or a cutscene), and the page
+// tries again shortly.
+bool8 WasmRefreshSeasonalWeather(void)
+{
+    if (gMain.callback2 != CB2_Overworld || ArePlayerFieldControlsLocked())
+        return FALSE;
+    SetSavedWeatherFromCurrMapHeader();
+    DoCurrentWeather();
+    return TRUE;
 }
 
 #endif // WASM

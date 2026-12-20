@@ -18,7 +18,8 @@ struct WasmRules
     /*0x0B*/ u8 padding;
     /*0x0C*/ u32 hostSeconds;      // local time as seconds since 2000-01-01 00:00; 0 = no clock
     /*0x10*/ u16 catchPercent;     // Poke Ball catch odds, 100 = normal, 10000 = always catch
-    /*0x12*/ u16 padding2;
+    /*0x12*/ u8 snow;             // 1 = snow falls on outdoor maps (the page decides, e.g. in December)
+    /*0x13*/ u8 padding2;
 };
 
 extern struct WasmRules gWasmRules;
@@ -49,6 +50,8 @@ u16 WasmOverrideWildSpecies(u16 species);
 bool8 WasmRtcAvailable(void);
 void WasmRtcFill(struct SiiRtcInfo *rtc);
 u8 WasmDayNightPhase(void);
+u8 WasmSeasonalWeather(u8 weather);
+bool8 WasmRefreshSeasonalWeather(void);
 
 #endif // WASM
 

@@ -88,6 +88,46 @@ button, summary, label {
 #screen.tint-evening { filter: url(#tint-evening); }
 #screen.tint-night { filter: url(#tint-night); }
 
+/* Holiday look (see updateHoliday in app.js): a string of twinkling lights
+   along the top of the screen frame, and a green B button. */
+html.holiday { --b: #3fa66a; --b-shadow: #1f5a37; }
+html.holiday .display-panel { position: relative; }
+html.holiday .display-panel::before,
+html.holiday .display-panel::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: -7px;
+  height: 14px;
+  pointer-events: none;
+  background-repeat: repeat-x;
+  background-size: 56px 14px;
+  z-index: 1;
+}
+html.holiday .display-panel::before {
+  background-image:
+    radial-gradient(circle at 7px 9px, #ff5a4f 0 4px, transparent 5px),
+    radial-gradient(circle at 35px 9px, #5fe08a 0 4px, transparent 5px),
+    linear-gradient(#0000 0 4px, #24382f 4px 5px, #0000 5px);
+  background-size: 56px 14px, 56px 14px, 100% 14px;
+  animation: holiday-twinkle 1.6s steps(1) infinite;
+}
+html.holiday .display-panel::after {
+  background-image:
+    radial-gradient(circle at 21px 9px, #ffd24a 0 4px, transparent 5px),
+    radial-gradient(circle at 49px 9px, #6fb6ff 0 4px, transparent 5px);
+  animation: holiday-twinkle 1.6s steps(1) infinite reverse;
+}
+@keyframes holiday-twinkle {
+  0% { opacity: 1; filter: drop-shadow(0 0 4px #fff8); }
+  50% { opacity: 0.45; filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.holiday .display-panel::before,
+  html.holiday .display-panel::after { animation: none; }
+}
+
 /* Controls */
 .pad {
   flex: 1;

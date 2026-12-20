@@ -92,6 +92,17 @@
           <label class="switch"><input type="checkbox" name="dayNight" /> Darken outdoor areas in the evening and at night</label>
         </fieldset>
 
+        <fieldset data-rule="snow">
+          <legend>Holiday snow</legend>
+          <label class="override"><input type="checkbox" data-override /> Set for this player</label>
+          <div class="radio-list">
+            <label><input type="radio" name="snow" value="auto" /> Snow from December 1 to New Year's Day, with Christmas lights</label>
+            <label><input type="radio" name="snow" value="on" /> Always snow</label>
+            <label><input type="radio" name="snow" value="off" /> Never snow</label>
+          </div>
+          <p class="hint">Snow falls outdoors wherever the weather would be clear, cloudy or rainy. Storms, fog, ash and sandstorms stay as they are.</p>
+        </fieldset>
+
         <div class="actions">
           <button type="submit" class="primary" id="save">Save rules</button>
           <button type="button" class="ghost danger" id="clear-player" hidden>Remove this player's rules</button>

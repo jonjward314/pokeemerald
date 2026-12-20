@@ -416,7 +416,7 @@ const SECONDS_1970_TO_2000 = 946684800;
 const screenEl = document.querySelector('#screen');
 let gameRules = {
   expPercent: 100, moneyPercent: 100, encounterPercent: 100, catchPercent: 100,
-  clockMode: 'real', clockShiftHours: 0, clockLockHour: 12, dayNight: true,
+  clockMode: 'real', clockShiftHours: 0, clockLockHour: 12, dayNight: true, snow: 'auto',
 };
 let rulesVersion = 0;
 let lastPhaseCheck = 0;
@@ -457,6 +457,38 @@ function writeGameRules() {
   view.setUint16(address + 0x10, gameRules.catchPercent ?? 100, true);
   writeEncounterOverrides(view);
   writeGameClock();
+  updateHoliday(view, address);
+}
+
+// ---- Holiday snow ------------------------------------------------------------
+// Snow rule 'auto' (the default) snows from December 1 to New Year's Day by
+// the game clock; 'on' and 'off' force it. The game swaps ordinary outdoor
+// weather for its own snowfall (WasmSeasonalWeather in src/wasm_rules.c).
+// The page adds Christmas lights in that same season.
+let snowApplied = 0;
+let snowRefreshPending = false;
+
+function inHolidaySeason() {
+  const date = new Date((gameClockSeconds() + SECONDS_1970_TO_2000) * 1000);
+  return date.getUTCMonth() === 11 || (date.getUTCMonth() === 0 && date.getUTCDate() === 1);
+}
+
+function updateHoliday(view, address) {
+  const season = inHolidaySeason();
+  const snow = gameRules.snow === 'on' || (gameRules.snow !== 'off' && season) ? 1 : 0;
+  document.documentElement.classList.toggle('holiday', season && gameRules.snow !== 'off');
+  view.setUint8(address + 0x12, snow);
+  if (snow !== snowApplied) {
+    snowApplied = snow;
+    snowRefreshPending = true;
+  }
+}
+
+// Start or stop the snow on the current map once the player is free to move.
+function refreshSnowIfPending() {
+  if (!snowRefreshPending || !rulesEnabled) return;
+  const refresh = instance?.exports.WasmRefreshSeasonalWeather;
+  if (!refresh || refresh()) snowRefreshPending = false;
 }
 
 // Route overrides from the admin page: { "group:num": [species ids] } into
@@ -499,6 +531,7 @@ function writeGameClock() {
 function updateDayNight(now) {
   if (!rulesEnabled || now - lastPhaseCheck < 500) return;
   lastPhaseCheck = now;
+  refreshSnowIfPending();
   const phase = instance?.exports.WasmDayNightPhase ? instance.exports.WasmDayNightPhase() : 0;
   if (phase === dayNightPhase) return;
   dayNightPhase = phase;

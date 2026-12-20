@@ -23,6 +23,7 @@
 #include "constants/weather.h"
 #if WASM
 #include "wasm_rules.h"
+#include "wasm_holiday.h"
 #endif
 
 extern const u8 EventScript_RepelWoreOff[];
@@ -457,7 +458,15 @@ static bool8 TryGenerateWildMon(const struct WildPokemonInfo *wildMonInfo, u8 ar
 #if WASM
     if (area != WILD_AREA_ROCKS)
     {
-        CreateWildMon(WasmOverrideWildSpecies(wildMonInfo->wildPokemon[wildMonIndex].species), level);
+        u16 species = wildMonInfo->wildPokemon[wildMonIndex].species;
+
+        if (WasmHolidayWildMon(area == WILD_AREA_WATER, &species, &level))
+        {
+            CreateWildMon(species, level);
+            WasmHolidayAfterCreateWildMon();
+            return TRUE;
+        }
+        CreateWildMon(WasmOverrideWildSpecies(species), level);
         return TRUE;
     }
 #endif

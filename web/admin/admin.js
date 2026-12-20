@@ -8,7 +8,7 @@ const RULE_KEYS = {
   encounterPercent: ['encounterPercent'],
   clock: ['clockMode', 'clockShiftHours', 'clockLockHour'],
   dayNight: ['dayNight'],
-  snow: ['snow'],
+  holiday: ['holiday'],
 };
 
 const form = document.querySelector('#rules-form');
@@ -131,7 +131,7 @@ function renderForm() {
   form.elements.clockShiftHours.value = values.clockShiftHours;
   form.elements.clockLockHour.value = String(values.clockLockHour);
   form.elements.dayNight.checked = Boolean(values.dayNight);
-  form.elements.snow.value = values.snow || 'auto';
+  form.elements.holiday.value = values.holiday || 'auto';
 
   for (const fieldset of form.querySelectorAll('fieldset[data-rule]')) {
     const keys = RULE_KEYS[fieldset.dataset.rule];
@@ -153,7 +153,7 @@ function collectRules() {
     clockShiftHours: Number(form.elements.clockShiftHours.value) || 0,
     clockLockHour: Number(form.elements.clockLockHour.value) || 0,
     dayNight: form.elements.dayNight.checked,
-    snow: form.elements.snow.value || 'auto',
+    holiday: form.elements.holiday.value || 'auto',
   };
   if (!isPlayer) return all;
   const picked = {};

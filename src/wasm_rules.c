@@ -22,7 +22,7 @@ struct WasmRules gWasmRules = {
     .dayNight = 0,
     .hostSeconds = 0,
     .catchPercent = 100,
-    .snow = 0,
+    .holiday = 0,
 };
 
 struct WasmEncounterOverride gWasmEncounterOverrides[WASM_ENCOUNTER_OVERRIDE_MAPS];
@@ -159,13 +159,13 @@ u8 WasmDayNightPhase(void)
     return 0;
 }
 
-// Holiday snow: while the page turns snow on, outdoor maps whose weather
+// Holiday snow: in holiday mode, outdoor maps whose weather
 // is ordinary (clear, sunny, cloudy or plain rain) get the game's own
 // snowfall instead. Story weather (storms, fog, ash, sandstorms, the
 // Groudon/Kyogre weather, underwater) is left alone, and so is indoors.
 u8 WasmSeasonalWeather(u8 weather)
 {
-    if (!gWasmRules.snow || !IsMapTypeOutdoors(gMapHeader.mapType))
+    if (!gWasmRules.holiday || !IsMapTypeOutdoors(gMapHeader.mapType))
         return weather;
 
     switch (weather)
@@ -180,7 +180,7 @@ u8 WasmSeasonalWeather(u8 weather)
     }
 }
 
-// Called by the page when the snow rule changes, so it starts or stops
+// Called by the page when holiday mode changes, so it starts or stops
 // on the map you are standing on instead of at the next door. Returns
 // FALSE while it can't (a menu, a battle or a cutscene), and the page
 // tries again shortly.

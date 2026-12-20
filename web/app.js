@@ -416,7 +416,7 @@ const SECONDS_1970_TO_2000 = 946684800;
 const screenEl = document.querySelector('#screen');
 let gameRules = {
   expPercent: 100, moneyPercent: 100, encounterPercent: 100, catchPercent: 100,
-  clockMode: 'real', clockShiftHours: 0, clockLockHour: 12, dayNight: true, snow: 'auto',
+  clockMode: 'real', clockShiftHours: 0, clockLockHour: 12, dayNight: true, holiday: 'auto',
 };
 let rulesVersion = 0;
 let lastPhaseCheck = 0;
@@ -460,12 +460,13 @@ function writeGameRules() {
   updateHoliday(view, address);
 }
 
-// ---- Holiday snow ------------------------------------------------------------
-// Snow rule 'auto' (the default) snows from December 1 to New Year's Day by
-// the game clock; 'on' and 'off' force it. The game swaps ordinary outdoor
-// weather for its own snowfall (WasmSeasonalWeather in src/wasm_rules.c).
-// The page adds Christmas lights in that same season.
-let snowApplied = 0;
+// ---- Holiday mode ------------------------------------------------------------
+// The admin's holiday mode: 'auto' (the default) is on from December 1 to
+// New Year's Day by the game clock; 'on' and 'off' force it. The game gets
+// 0 (off), 1 (season) or 2 (switched on) and does the rest: snow, Birch's
+// call, the legendaries and Mom's present (src/wasm_holiday.c). The page
+// adds Christmas lights.
+let holidayApplied = 0;
 let snowRefreshPending = false;
 
 function inHolidaySeason() {
@@ -474,14 +475,12 @@ function inHolidaySeason() {
 }
 
 function updateHoliday(view, address) {
-  const season = inHolidaySeason();
-  const snow = gameRules.snow === 'on' || (gameRules.snow !== 'off' && season) ? 1 : 0;
-  document.documentElement.classList.toggle('holiday', season && gameRules.snow !== 'off');
-  view.setUint8(address + 0x12, snow);
-  if (snow !== snowApplied) {
-    snowApplied = snow;
-    snowRefreshPending = true;
-  }
+  const mode = gameRules.holiday || 'auto';
+  const holiday = mode === 'on' ? 2 : mode === 'auto' && inHolidaySeason() ? 1 : 0;
+  document.documentElement.classList.toggle('holiday', holiday !== 0);
+  view.setUint8(address + 0x12, holiday);
+  if ((holiday !== 0) !== (holidayApplied !== 0)) snowRefreshPending = true;
+  holidayApplied = holiday;
 }
 
 // Start or stop the snow on the current map once the player is free to move.

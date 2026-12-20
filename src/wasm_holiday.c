@@ -1,19 +1,21 @@
 #if WASM
 
-// Christmas extras for the web build.
+// Christmas extras for the web build. Everything here only happens in
+// holiday mode (gWasmRules.holiday), which the admin page sets: on from
+// December 1 to New Year's Day by default, or switched on or off.
 //
-// - In December (Dec 1 to Jan 1 by the game clock), the first time the
+// - In holiday mode, the first time the
 //   player walks around outdoors with a Pokemon, Prof. Birch calls on the
 //   PokeNav: legendary Pokemon from faraway regions have been seen in Hoenn.
-// - From then on (for good, it's saved), the Pokemon in sSightings turn up
+// - From then on (in holiday mode), the Pokemon in sSightings turn up
 //   in the wild at the places below, until that save has caught one.
-// - Each different day the player plays in the season makes legendaries
+// - Each different day the player plays in holiday mode makes legendaries
 //   more likely (+2% per day, up to +20% after 10 days). Missed days don't
 //   lose anything; the count only starts over the next December.
 // - Safety net: until the player has caught one of these legendaries,
-//   every 25th wild encounter (grass, caves or surfing, anywhere) in the
-//   season is a legendary they haven't caught, at about the area's level.
-// - From Christmas Day to New Year's Day, Mom has a present once a year.
+//   every 25th wild encounter (grass, caves or surfing, anywhere) is a legendary they haven't caught, at about the area's level.
+// - From Christmas Day to New Year's Day (or any day the admin has holiday
+//   mode switched on), Mom has a present once a year.
 //
 // The scripts are in data/wasm/holiday_scripts.s.
 
@@ -114,28 +116,26 @@ static bool8 GetDate(u16 *year, u8 *month, u8 *day)
     return TRUE;
 }
 
-static bool8 InHolidaySeason(void)
+static bool8 HolidayMode(void)
 {
-    u16 year;
-    u8 month, day;
-
-    if (!GetDate(&year, &month, &day))
-        return FALSE;
-    return month == 12 || (month == 1 && day == 1);
+    return gWasmRules.holiday != 0;
 }
 
-// Christmas Day to New Year's Day; *giftYear is the Christmas it belongs to.
+// Christmas Day to New Year's Day in holiday mode, or any day the admin has
+// switched it on; *giftYear is the Christmas the present belongs to.
 static bool8 InChristmasWeek(u16 *giftYear)
 {
     u16 year;
     u8 month, day;
 
-    if (!GetDate(&year, &month, &day))
+    if (!HolidayMode() || !GetDate(&year, &month, &day))
         return FALSE;
     if (month == 12 && day >= 25)
         *giftYear = year;
     else if (month == 1 && day == 1)
         *giftYear = year - 1;
+    else if (gWasmRules.holiday == 2)
+        *giftYear = (month == 1) ? year - 1 : year;
     else
         return FALSE;
     return TRUE;
@@ -160,13 +160,13 @@ static u32 Chance(const struct Sighting *sighting)
     return chance;
 }
 
-// Counts each different day played in the holiday season. A gap of more
+// Counts each different day played in holiday mode. A gap of more
 // than 40 days means last season's count, so it starts over.
 static void CountSeasonDay(void)
 {
     u16 today, last, days;
 
-    if (!InHolidaySeason())
+    if (!HolidayMode())
         return;
     today = gWasmRules.hostSeconds / 86400;
     last = VarGet(VAR_WASM_LAST_DAY);
@@ -246,7 +246,7 @@ static bool8 TrySafetyNet(u16 *species, u8 *level)
     u16 pity;
     u16 legendary;
 
-    if (!InHolidaySeason() || CaughtAnyLegendary())
+    if (!HolidayMode() || CaughtAnyLegendary())
         return FALSE;
     pity = VarGet(VAR_WASM_PITY) + 1;
     if (pity < PITY_ENCOUNTERS || (legendary = RandomUncaughtLegendary()) == SPECIES_NONE)
@@ -263,7 +263,7 @@ bool8 WasmHolidayWildMon(bool8 water, u16 *species, u8 *level)
 {
     bool8 found;
 
-    if (!FlagGet(FLAG_WASM_LEGENDARY_CALL))
+    if (!HolidayMode() || !FlagGet(FLAG_WASM_LEGENDARY_CALL))
         return FALSE;
     found = TrySighting(water, species, level);
     if (!found)
@@ -290,7 +290,7 @@ bool8 WasmTryHolidayCall(void)
     CountSeasonDay();
     if (FlagGet(FLAG_WASM_LEGENDARY_CALL))
         return FALSE;
-    if (!IsMapTypeOutdoors(gMapHeader.mapType) || !InHolidaySeason())
+    if (!IsMapTypeOutdoors(gMapHeader.mapType) || !HolidayMode())
         return FALSE;
     if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING | PLAYER_AVATAR_FLAG_UNDERWATER))
         return FALSE;

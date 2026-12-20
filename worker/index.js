@@ -176,7 +176,7 @@ const RULE_DEFAULTS = {
   clockShiftHours: 0, // clockMode 'shift': hours added to the real time
   clockLockHour: 12, // clockMode 'lock': the hour the game always shows
   dayNight: true, // darken outdoor maps in the evening and at night
-  snow: 'auto', // 'auto' (December to New Year's Day) | 'on' | 'off'
+  holiday: 'auto', // holiday mode: 'auto' (Dec 1 to New Year's Day) | 'on' | 'off'
 };
 
 function cleanRules(input) {
@@ -191,7 +191,7 @@ function cleanRules(input) {
   if (Number.isFinite(Number(input.clockShiftHours))) out.clockShiftHours = int(input.clockShiftHours, -23, 23);
   if (Number.isFinite(Number(input.clockLockHour))) out.clockLockHour = int(input.clockLockHour, 0, 23);
   if (typeof input.dayNight === 'boolean') out.dayNight = input.dayNight;
-  if (['auto', 'on', 'off'].includes(input.snow)) out.snow = input.snow;
+  if (['auto', 'on', 'off'].includes(input.holiday)) out.holiday = input.holiday;
   if (input.encounters && typeof input.encounters === 'object') {
     // { "group:num": [species ids] } -- see gWasmEncounterOverrides.
     const encounters = {};

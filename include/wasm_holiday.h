@@ -9,6 +9,7 @@
 
 bool8 WasmHolidayWildMon(bool8 water, u16 *species, u8 *level);
 void WasmHolidayAfterCreateWildMon(void);
+void WasmHolidayAfterBattle(void);
 bool8 WasmTryHolidayCall(void);
 const u8 *WasmHolidayObjectScript(u8 objectEventId, const u8 *script);
 

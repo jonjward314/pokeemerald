@@ -12,6 +12,12 @@
 // - Each different day the player plays in holiday mode makes legendaries
 //   more likely (+3% per day, up to +30% after 10 days). Missed days don't
 //   lose anything; the count only starts over the next December.
+// - Every battle won (wild or trainer) and every Pokemon caught adds +3%
+//   to the chance of a legendary or rare Pokemon, up to 50%: at the spots
+//   below, and anywhere else as a surprise visit from one this save hasn't
+//   caught. Catching one of them starts the bonus over.
+// - Legendaries and rare Pokemon met this way can't end the battle on their
+//   own: Whirlwind, Roar and Teleport become Swift.
 // - Safety net: every 10th wild encounter (grass, caves or surfing,
 //   anywhere) is a legendary they haven't caught, at about the area's level.
 // - From Christmas Day to New Year's Day (or any day the admin has holiday
@@ -20,6 +26,7 @@
 // The scripts are in data/wasm/holiday_scripts.s.
 
 #include "global.h"
+#include "battle.h"
 #include "event_data.h"
 #include "event_object_movement.h"
 #include "field_player_avatar.h"
@@ -35,6 +42,8 @@
 #include "constants/event_objects.h"
 #include "constants/flags.h"
 #include "constants/items.h"
+#include "constants/battle.h"
+#include "constants/moves.h"
 #include "constants/maps.h"
 #include "constants/species.h"
 #include "constants/vars.h"
@@ -45,11 +54,14 @@
 #define VAR_WASM_SEASON_DAYS     VAR_UNUSED_0x4083 // days played this holiday season
 #define VAR_WASM_LAST_DAY        VAR_UNUSED_0x408B // last day played (days since 2000)
 #define VAR_WASM_PITY            VAR_UNUSED_0x4091 // wild encounters since the last legendary
+#define VAR_WASM_WIN_BONUS       VAR_UNUSED_0x409B // bonus from battles won and catches, in tenths of a percent
 
 // Legendary odds bonus, in tenths of a percent.
 #define BONUS_PER_DAY  30  // +3% for each day played
 #define MAX_BONUS      300 // up to +30%
 #define PITY_ENCOUNTERS 10 // safety net: every 10th wild encounter
+#define WIN_BONUS_STEP  30  // +3% for each battle won or Pokemon caught
+#define MAX_CHANCE      500 // no chance goes above 50%
 
 extern const u8 WasmHoliday_EventScript_LegendaryCall[];
 extern const u8 WasmHoliday_EventScript_MomGift[];
@@ -157,7 +169,8 @@ static u32 Chance(const struct Sighting *sighting)
         bonus = VarGet(VAR_WASM_SEASON_DAYS) * BONUS_PER_DAY;
         chance += bonus > MAX_BONUS ? MAX_BONUS : bonus;
     }
-    return chance;
+    chance += VarGet(VAR_WASM_WIN_BONUS);
+    return chance > MAX_CHANCE ? MAX_CHANCE : chance;
 }
 
 // Counts each different day played in holiday mode. A gap of more
@@ -181,15 +194,16 @@ static void CountSeasonDay(void)
     VarSet(VAR_WASM_LAST_DAY, today);
 }
 
-// The safety net's pick: a random legendary this save hasn't caught.
-static u16 RandomUncaughtLegendary(void)
+// A random Pokemon from sSightings this save hasn't caught: only the
+// legendaries, or the rare starters too.
+static u16 RandomUncaught(bool8 legendaryOnly)
 {
     u16 choices[ARRAY_COUNT(sSightings)];
     u32 i, j, count = 0;
 
     for (i = 0; i < ARRAY_COUNT(sSightings); i++)
     {
-        if (!sSightings[i].legendary || AlreadyCaught(sSightings[i].species))
+        if ((legendaryOnly && !sSightings[i].legendary) || AlreadyCaught(sSightings[i].species))
             continue;
         for (j = 0; j < count && choices[j] != sSightings[i].species; j++)
             ;
@@ -239,7 +253,7 @@ static bool8 TrySafetyNet(u16 *species, u8 *level)
     if (!HolidayMode())
         return FALSE;
     pity = VarGet(VAR_WASM_PITY) + 1;
-    if (pity < PITY_ENCOUNTERS || (legendary = RandomUncaughtLegendary()) == SPECIES_NONE)
+    if (pity < PITY_ENCOUNTERS || (legendary = RandomUncaught(TRUE)) == SPECIES_NONE)
     {
         VarSet(VAR_WASM_PITY, pity);
         return FALSE;
@@ -247,6 +261,32 @@ static bool8 TrySafetyNet(u16 *species, u8 *level)
     *species = legendary;
     *level = *level + 5 > MAX_LEVEL ? MAX_LEVEL : *level + 5;
     return TRUE;
+}
+
+// Anywhere: the bonus from wins and catches is the chance that a wild
+// Pokemon is a legendary or rare Pokemon this save hasn't caught.
+static bool8 TrySurpriseVisit(u16 *species, u8 *level)
+{
+    u32 chance = VarGet(VAR_WASM_WIN_BONUS);
+    u16 visitor;
+
+    if (chance > MAX_CHANCE)
+        chance = MAX_CHANCE;
+    if (Random() % 1000 >= chance || (visitor = RandomUncaught(FALSE)) == SPECIES_NONE)
+        return FALSE;
+    *species = visitor;
+    *level = *level + 5 > MAX_LEVEL ? MAX_LEVEL : *level + 5;
+    return TRUE;
+}
+
+static bool8 IsSightingSpecies(u16 species)
+{
+    u32 i;
+
+    for (i = 0; i < ARRAY_COUNT(sSightings); i++)
+        if (sSightings[i].species == species)
+            return TRUE;
+    return FALSE;
 }
 
 bool8 WasmHolidayWildMon(bool8 water, u16 *species, u8 *level)
@@ -257,19 +297,87 @@ bool8 WasmHolidayWildMon(bool8 water, u16 *species, u8 *level)
         return FALSE;
     found = TrySighting(water, species, level);
     if (!found)
+        found = TrySurpriseVisit(species, level);
+    if (!found)
         found = TrySafetyNet(species, level);
     if (found && IsSightingLegendary(*species))
         VarSet(VAR_WASM_PITY, 0);
     return found;
 }
 
+static bool8 IsEscapeMove(u16 move)
+{
+    return move == MOVE_WHIRLWIND || move == MOVE_ROAR || move == MOVE_TELEPORT;
+}
+
 // Mew only obeys if it came from an event, so mark the wild one as such.
+// And so the kids get a fair try at catching them, these Pokemon lose any
+// move that ends a wild battle by itself (Lugia and Ho-Oh know Whirlwind,
+// the legendary dogs Roar).
 void WasmHolidayAfterCreateWildMon(void)
 {
+    struct Pokemon *mon = &gEnemyParty[0];
+    u16 species = GetMonData(mon, MON_DATA_SPECIES, NULL);
+    u16 moves[MAX_MON_MOVES];
+    u8 pp[MAX_MON_MOVES];
+    u32 i, count = 0;
     bool8 fateful = TRUE;
 
-    if (GetMonData(&gEnemyParty[0], MON_DATA_SPECIES, NULL) == SPECIES_MEW)
-        SetMonData(&gEnemyParty[0], MON_DATA_MODERN_FATEFUL_ENCOUNTER, &fateful);
+    if (species == SPECIES_MEW)
+        SetMonData(mon, MON_DATA_MODERN_FATEFUL_ENCOUNTER, &fateful);
+    if (!IsSightingSpecies(species))
+        return;
+
+    // Each such move becomes Swift (a plain attack), or is dropped if it
+    // already knows Swift. A low-level Lugia knows only Whirlwind.
+    for (i = 0; i < MAX_MON_MOVES; i++)
+    {
+        u16 move = GetMonData(mon, MON_DATA_MOVE1 + i, NULL);
+        u8 movePp = GetMonData(mon, MON_DATA_PP1 + i, NULL);
+        u32 j;
+
+        if (move == MOVE_NONE)
+            continue;
+        if (IsEscapeMove(move))
+        {
+            move = MOVE_SWIFT;
+            movePp = gBattleMoves[MOVE_SWIFT].pp;
+        }
+        for (j = 0; j < count && moves[j] != move; j++)
+            ;
+        if (j < count)
+            continue;
+        moves[count] = move;
+        pp[count] = movePp;
+        count++;
+    }
+    for (i = 0; i < MAX_MON_MOVES; i++)
+    {
+        u16 move = i < count ? moves[i] : MOVE_NONE;
+        u8 movePp = i < count ? pp[i] : 0;
+        SetMonData(mon, MON_DATA_MOVE1 + i, &move);
+        SetMonData(mon, MON_DATA_PP1 + i, &movePp);
+    }
+}
+
+// After every wild or trainer battle (src/battle_setup.c): a win or a
+// catch raises the bonus, and catching a legendary or rare Pokemon
+// starts it over.
+void WasmHolidayAfterBattle(void)
+{
+    u16 bonus;
+
+    if (!HolidayMode() || !FlagGet(FLAG_WASM_LEGENDARY_CALL))
+        return;
+    if (gBattleOutcome == B_OUTCOME_CAUGHT && IsSightingSpecies(GetMonData(&gEnemyParty[0], MON_DATA_SPECIES, NULL)))
+    {
+        VarSet(VAR_WASM_WIN_BONUS, 0);
+        return;
+    }
+    if (gBattleOutcome != B_OUTCOME_WON && gBattleOutcome != B_OUTCOME_CAUGHT)
+        return;
+    bonus = VarGet(VAR_WASM_WIN_BONUS) + WIN_BONUS_STEP;
+    VarSet(VAR_WASM_WIN_BONUS, bonus > MAX_CHANCE ? MAX_CHANCE : bonus);
 }
 
 // Checked on each step, next to the game's own trainer calls.

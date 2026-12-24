@@ -8,6 +8,7 @@
 #include "battle_message.h"
 #include "battle_setup.h"
 #include "battle_tv.h"
+#include "battle_util.h"
 #include "bg.h"
 #include "data.h"
 #include "item.h"
@@ -28,6 +29,9 @@
 #include "text.h"
 #include "util.h"
 #include "window.h"
+#if WASM
+#include "wasm_battle_shortcuts.h"
+#endif
 #include "constants/battle_anim.h"
 #include "constants/items.h"
 #include "constants/moves.h"
@@ -233,6 +237,34 @@ static void CompleteOnBankSpritePosX_0(void)
 static void HandleInputChooseAction(void)
 {
     u16 itemId = gBattleBufferA[gActiveBattler][2] | (gBattleBufferA[gActiveBattler][3] << 8);
+#if WASM
+    u8 shortcutType;
+    u8 shortcutValue;
+
+    WasmBattleShortcutSetBattler(gActiveBattler);
+
+    if (WasmBattleShortcutTakeMove(&shortcutValue))
+        shortcutType = WASM_BATTLE_SHORTCUT_MOVE;
+    else if (WasmBattleShortcutTakeParty(&shortcutValue))
+        shortcutType = WASM_BATTLE_SHORTCUT_PARTY;
+    else
+        shortcutType = WASM_BATTLE_SHORTCUT_NONE;
+
+    if (shortcutType == WASM_BATTLE_SHORTCUT_MOVE)
+    {
+        WasmBattleShortcutHide();
+        WasmBattleShortcutQueue(WASM_BATTLE_SHORTCUT_MOVE, shortcutValue);
+        gActionSelectionCursor[gActiveBattler] = B_ACTION_USE_MOVE;
+        gMoveSelectionCursor[gActiveBattler] = shortcutValue;
+        gMain.newKeys |= A_BUTTON;
+    }
+    else if (shortcutType == WASM_BATTLE_SHORTCUT_PARTY)
+    {
+        WasmBattleShortcutQueue(WASM_BATTLE_SHORTCUT_PARTY, shortcutValue);
+        gActionSelectionCursor[gActiveBattler] = B_ACTION_SWITCH;
+        gMain.newKeys |= A_BUTTON;
+    }
+#endif
 
     DoBounceEffect(gActiveBattler, BOUNCE_HEALTHBOX, 7, 1);
     DoBounceEffect(gActiveBattler, BOUNCE_MON, 7, 1);
@@ -472,6 +504,20 @@ static void HandleInputChooseMove(void)
 {
     bool32 canSelectTarget = FALSE;
     struct ChooseMoveStruct *moveInfo = (struct ChooseMoveStruct *)(&gBattleBufferA[gActiveBattler][4]);
+#if WASM
+    u8 shortcutMove;
+
+    if (WasmBattleShortcutTakeMove(&shortcutMove) && shortcutMove < gNumberOfMovesToChoose)
+    {
+        WasmBattleShortcutHide();
+        MoveSelectionDestroyCursorAt(gMoveSelectionCursor[gActiveBattler]);
+        gMoveSelectionCursor[gActiveBattler] = shortcutMove;
+        MoveSelectionCreateCursorAt(gMoveSelectionCursor[gActiveBattler], 0);
+        MoveSelectionDisplayPPNumber();
+        MoveSelectionDisplayMoveType();
+        gMain.newKeys |= A_BUTTON;
+    }
+#endif
 
     if (JOY_HELD(DPAD_ANY) && gSaveBlock2Ptr->optionsButtonMode == OPTIONS_BUTTON_MODE_L_EQUALS_A)
         gPlayerDpadHoldFrames++;
@@ -543,6 +589,9 @@ static void HandleInputChooseMove(void)
     else if (JOY_NEW(B_BUTTON) || gPlayerDpadHoldFrames > 59)
     {
         PlaySE(SE_SELECT);
+#if WASM
+        WasmBattleShortcutClearMoves();
+#endif
         BtlController_EmitTwoReturnValues(B_COMM_TO_ENGINE, B_ACTION_EXEC_SCRIPT, 0xFFFF);
         PlayerBufferExecCompleted();
     }
@@ -1155,7 +1204,7 @@ static void Task_GiveExpToMon(u8 taskId)
 {
     u32 monId = (u8)(gTasks[taskId].tExpTask_monId);
     u8 battler = gTasks[taskId].tExpTask_battler;
-    s16 gainedExp = gTasks[taskId].tExpTask_gainedExp;
+    BattleExp gainedExp = GET_TASK_EXP(taskId);
 
     if (IsDoubleBattle() == TRUE || monId != gBattlerPartyIndexes[battler]) // Give exp without moving the expbar.
     {
@@ -1174,7 +1223,7 @@ static void Task_GiveExpToMon(u8 taskId)
             gainedExp -= nextLvlExp - currExp;
             savedActiveBattler = gActiveBattler;
             gActiveBattler = battler;
-            BtlController_EmitTwoReturnValues(B_COMM_TO_ENGINE, RET_VALUE_LEVELED_UP, gainedExp);
+            EMIT_LEVELED_UP(gainedExp);
             gActiveBattler = savedActiveBattler;
 
             if (IsDoubleBattle() == TRUE
@@ -1200,7 +1249,7 @@ static void Task_GiveExpToMon(u8 taskId)
 static void Task_PrepareToGiveExpWithExpBar(u8 taskId)
 {
     u8 monIndex = gTasks[taskId].tExpTask_monId;
-    s32 gainedExp = gTasks[taskId].tExpTask_gainedExp;
+    s32 gainedExp = GET_TASK_EXP(taskId);
     u8 battler = gTasks[taskId].tExpTask_battler;
     struct Pokemon *mon = &gPlayerParty[monIndex];
     u8 level = GetMonData(mon, MON_DATA_LEVEL);
@@ -1211,6 +1260,11 @@ static void Task_PrepareToGiveExpWithExpBar(u8 taskId)
 
     exp -= currLvlExp;
     expToNextLvl = gExperienceTables[gSpeciesInfo[species].growthRate][level + 1] - currLvlExp;
+#if WASM
+    // The bar only fills to the next level; keep its step math in range.
+    if (gainedExp > (s32)(expToNextLvl - exp))
+        gainedExp = expToNextLvl - exp;
+#endif
     SetBattleBarStruct(battler, gHealthboxSpriteIds[battler], expToNextLvl, exp, -gainedExp);
     PlaySE(SE_EXP);
     gTasks[taskId].func = Task_GiveExpWithExpBar;
@@ -1225,7 +1279,7 @@ static void Task_GiveExpWithExpBar(u8 taskId)
     else
     {
         u8 monId = gTasks[taskId].tExpTask_monId;
-        s16 gainedExp = gTasks[taskId].tExpTask_gainedExp;
+        BattleExp gainedExp = GET_TASK_EXP(taskId);
         u8 battler = gTasks[taskId].tExpTask_battler;
         s16 newExpPoints;
 
@@ -1253,7 +1307,7 @@ static void Task_GiveExpWithExpBar(u8 taskId)
                 gainedExp -= expOnNextLvl - currExp;
                 savedActiveBattler = gActiveBattler;
                 gActiveBattler = battler;
-                BtlController_EmitTwoReturnValues(B_COMM_TO_ENGINE, RET_VALUE_LEVELED_UP, gainedExp);
+                EMIT_LEVELED_UP(gainedExp);
                 gActiveBattler = savedActiveBattler;
                 gTasks[taskId].func = Task_LaunchLvlUpAnim;
             }
@@ -2569,6 +2623,18 @@ static void HandleChooseActionAfterDma3(void)
         gBattle_BG0_X = 0;
         gBattle_BG0_Y = DISPLAY_HEIGHT;
         gBattlerControllerFuncs[gActiveBattler] = HandleInputChooseAction;
+#if WASM
+        WasmBattleShortcutSetBattler(gActiveBattler);
+        if (!(gBattleTypeFlags & (BATTLE_TYPE_PALACE | BATTLE_TYPE_SAFARI | BATTLE_TYPE_WALLY_TUTORIAL)))
+        {
+            u16 moves[MAX_MON_MOVES];
+            u8 i;
+
+            for (i = 0; i < MAX_MON_MOVES; i++)
+                moves[i] = gBattleMons[gActiveBattler].moves[i];
+            WasmBattleShortcutSetAction(gActiveBattler, MAX_MON_MOVES, moves, gBattleStruct->battlerPartyOrders[gActiveBattler]);
+        }
+#endif
     }
 }
 
@@ -2611,6 +2677,19 @@ static void HandleChooseMoveAfterDma3(void)
         gBattle_BG0_X = 0;
         gBattle_BG0_Y = DISPLAY_HEIGHT * 2;
         gBattlerControllerFuncs[gActiveBattler] = HandleInputChooseMove;
+#if WASM
+        WasmBattleShortcutSetBattler(gActiveBattler);
+        {
+            struct ChooseMoveStruct *moveInfo = (struct ChooseMoveStruct *)(&gBattleBufferA[gActiveBattler][4]);
+            u16 moves[MAX_MON_MOVES];
+            u8 unusableMoves = CheckMoveLimitations(gActiveBattler, 0, MOVE_LIMITATIONS_ALL);
+            u8 i;
+
+            for (i = 0; i < gNumberOfMovesToChoose; i++)
+                moves[i] = (unusableMoves & gBitTable[i]) ? MOVE_NONE : moveInfo->moves[i];
+            WasmBattleShortcutSetMoves(gNumberOfMovesToChoose, moves);
+        }
+#endif
     }
 }
 
@@ -2668,6 +2747,10 @@ static void PlayerHandleChoosePokemon(void)
 
     for (i = 0; i < (int)ARRAY_COUNT(gBattlePartyCurrentOrder); i++)
         gBattlePartyCurrentOrder[i] = gBattleBufferA[gActiveBattler][4 + i];
+#if WASM
+    WasmBattleShortcutSetBattler(gActiveBattler);
+    WasmBattleShortcutSetParty(gActiveBattler, gBattleBufferA[gActiveBattler][1] & 0xF, &gBattleBufferA[gActiveBattler][4]);
+#endif
 
     if (gBattleTypeFlags & BATTLE_TYPE_ARENA && (gBattleBufferA[gActiveBattler][1] & 0xF) != PARTY_ACTION_CANT_SWITCH)
     {
@@ -2733,15 +2816,19 @@ static void PlayerHandleExpUpdate(void)
     }
     else
     {
-        s16 expPointsToGive;
+        BattleExp expPointsToGive;
         u8 taskId;
 
         LoadBattleBarGfx(1);
         GetMonData(&gPlayerParty[monId], MON_DATA_SPECIES);  // Unused return value.
+#if WASM
+        expPointsToGive = READ_EXP_UPDATE(gBattleBufferA[gActiveBattler]);
+#else
         expPointsToGive = T1_READ_16(&gBattleBufferA[gActiveBattler][2]);
+#endif
         taskId = CreateTask(Task_GiveExpToMon, 10);
         gTasks[taskId].tExpTask_monId = monId;
-        gTasks[taskId].tExpTask_gainedExp = expPointsToGive;
+        SET_TASK_EXP(taskId, expPointsToGive);
         gTasks[taskId].tExpTask_battler = gActiveBattler;
         gBattlerControllerFuncs[gActiveBattler] = BattleControllerDummy;
     }

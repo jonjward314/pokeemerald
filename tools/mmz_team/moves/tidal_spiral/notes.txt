@@ -1,0 +1,10 @@
+Tidal Spiral   /   Signature   /   Playful
+
+spiral.png (32 x 32, 4 frames)
+
+Loop twice, drawing the water inward around the target and releasing on the last turn.
+
+spiral — 3 game frames per cel
+60 game frames per second. Read each sheet from top to bottom.
+
+2048 bytes of uncompressed 4bpp tiles for the supplied sheets.

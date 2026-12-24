@@ -1,0 +1,10 @@
+Shield Boom   /   Signature   /   Controlled
+
+shield_disc.png (32 x 32, 4 frames)
+
+Loop the spinning shield on a curved outbound path and return it to the wrist.
+
+shield_disc — 3 game frames per cel
+60 game frames per second. Read each sheet from top to bottom.
+
+2048 bytes of uncompressed 4bpp tiles for the supplied sheets.

@@ -1,0 +1,10 @@
+Shadow Step   /   Signature   /   Eerie
+
+wisp.png (32 x 32, 3 frames)
+
+Leave a wisp at departure. Mirror a second wisp behind the target just before the hit.
+
+wisp — 3 game frames per cel
+60 game frames per second. Read each sheet from top to bottom.
+
+1536 bytes of uncompressed 4bpp tiles for the supplied sheets.

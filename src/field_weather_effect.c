@@ -13,6 +13,9 @@
 #include "task.h"
 #include "trig.h"
 #include "gpu_regs.h"
+#if WASM
+#include "wasm_rules.h"
+#endif
 
 EWRAM_DATA static u8 sCurrentAbnormalWeather = 0;
 EWRAM_DATA static u16 sUnusedWeatherRelated = 0;
@@ -941,7 +944,14 @@ static void InitSnowflakeSpriteMovement(struct Sprite *sprite)
 static void WaitSnowflakeSprite(struct Sprite *sprite)
 {
     // Timer is never incremented
+#if WASM
+    // so in the original game each snowflake falls once and then waits
+    // forever, and the snow stops after a few seconds. The web build counts
+    // it up so the snowflakes keep coming back to the top.
+    if (++gWeatherPtr->snowflakeTimer > 18)
+#else
     if (gWeatherPtr->snowflakeTimer > 18)
+#endif
     {
         sprite->invisible = FALSE;
         sprite->callback = UpdateSnowflakeSprite;
@@ -2523,6 +2533,9 @@ void SetSavedWeatherFromCurrMapHeader(void)
 {
     u8 oldWeather = gSaveBlock1Ptr->weather;
     gSaveBlock1Ptr->weather = TranslateWeatherNum(gMapHeader.weather);
+#if WASM
+    gSaveBlock1Ptr->weather = WasmSeasonalWeather(gSaveBlock1Ptr->weather);
+#endif
     UpdateRainCounter(gSaveBlock1Ptr->weather, oldWeather);
 }
 

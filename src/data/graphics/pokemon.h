@@ -187,6 +187,55 @@ const u32 gMonShinyPalette_Sandshrew[] = INCGFX_U32("graphics/pokemon/sandshrew/
 const u8 gMonIcon_Sandshrew[] = INCGFX_U8("graphics/pokemon/sandshrew/icon.png", ".4bpp");
 const u8 gMonFootprint_Sandshrew[] = INCGFX_U8("graphics/pokemon/sandshrew/footprint.png", ".1bpp");
 
+const u32 gMonStillFrontPic_Obsidillo[] = INCGFX_U32("graphics/pokemon/obsidillo/front.png", ".4bpp.lz");
+const u32 gMonPalette_Obsidillo[] = INCGFX_U32("graphics/pokemon/obsidillo/normal.pal", ".gbapal.lz");
+const u32 gMonBackPic_Obsidillo[] = INCGFX_U32("graphics/pokemon/obsidillo/back.png", ".4bpp.lz");
+const u32 gMonShinyPalette_Obsidillo[] = INCGFX_U32("graphics/pokemon/obsidillo/shiny.pal", ".gbapal.lz");
+const u8 gMonIcon_Obsidillo[] = INCGFX_U8("graphics/pokemon/obsidillo/icon.png", ".4bpp");
+const u8 gMonFootprint_Obsidillo[] = INCGFX_U8("graphics/pokemon/obsidillo/footprint.png", ".1bpp");
+
+const u32 gMonStillFrontPic_Zeroid[] = INCGFX_U32("graphics/pokemon/zeroid/front.png", ".4bpp.lz");
+const u32 gMonPalette_Zeroid[] = INCGFX_U32("graphics/pokemon/zeroid/normal.pal", ".gbapal.lz");
+const u32 gMonBackPic_Zeroid[] = INCGFX_U32("graphics/pokemon/zeroid/back.png", ".4bpp.lz");
+const u32 gMonShinyPalette_Zeroid[] = INCGFX_U32("graphics/pokemon/zeroid/shiny.pal", ".gbapal.lz");
+const u8 gMonIcon_Zeroid[] = INCGFX_U8("graphics/pokemon/zeroid/icon.png", ".4bpp");
+const u8 gMonFootprint_Zeroid[] = INCGFX_U8("graphics/pokemon/zeroid/footprint.png", ".1bpp");
+
+const u32 gMonStillFrontPic_Replix[] = INCGFX_U32("graphics/pokemon/replix/front.png", ".4bpp.lz");
+const u32 gMonPalette_Replix[] = INCGFX_U32("graphics/pokemon/replix/normal.pal", ".gbapal.lz");
+const u32 gMonBackPic_Replix[] = INCGFX_U32("graphics/pokemon/replix/back.png", ".4bpp.lz");
+const u32 gMonShinyPalette_Replix[] = INCGFX_U32("graphics/pokemon/replix/shiny.pal", ".gbapal.lz");
+const u8 gMonIcon_Replix[] = INCGFX_U8("graphics/pokemon/replix/icon.png", ".4bpp");
+const u8 gMonFootprint_Replix[] = INCGFX_U8("graphics/pokemon/replix/footprint.png", ".1bpp");
+
+const u32 gMonStillFrontPic_Duskunai[] = INCGFX_U32("graphics/pokemon/duskunai/front.png", ".4bpp.lz");
+const u32 gMonPalette_Duskunai[] = INCGFX_U32("graphics/pokemon/duskunai/normal.pal", ".gbapal.lz");
+const u32 gMonBackPic_Duskunai[] = INCGFX_U32("graphics/pokemon/duskunai/back.png", ".4bpp.lz");
+const u32 gMonShinyPalette_Duskunai[] = INCGFX_U32("graphics/pokemon/duskunai/shiny.pal", ".gbapal.lz");
+const u8 gMonIcon_Duskunai[] = INCGFX_U8("graphics/pokemon/duskunai/icon.png", ".4bpp");
+const u8 gMonFootprint_Duskunai[] = INCGFX_U8("graphics/pokemon/duskunai/footprint.png", ".1bpp");
+
+const u32 gMonStillFrontPic_Glacilance[] = INCGFX_U32("graphics/pokemon/glacilance/front.png", ".4bpp.lz");
+const u32 gMonPalette_Glacilance[] = INCGFX_U32("graphics/pokemon/glacilance/normal.pal", ".gbapal.lz");
+const u32 gMonBackPic_Glacilance[] = INCGFX_U32("graphics/pokemon/glacilance/back.png", ".4bpp.lz");
+const u32 gMonShinyPalette_Glacilance[] = INCGFX_U32("graphics/pokemon/glacilance/shiny.pal", ".gbapal.lz");
+const u8 gMonIcon_Glacilance[] = INCGFX_U8("graphics/pokemon/glacilance/icon.png", ".4bpp");
+const u8 gMonFootprint_Glacilance[] = INCGFX_U8("graphics/pokemon/glacilance/footprint.png", ".1bpp");
+
+const u32 gMonStillFrontPic_Cinderfist[] = INCGFX_U32("graphics/pokemon/cinderfist/front.png", ".4bpp.lz");
+const u32 gMonPalette_Cinderfist[] = INCGFX_U32("graphics/pokemon/cinderfist/normal.pal", ".gbapal.lz");
+const u32 gMonBackPic_Cinderfist[] = INCGFX_U32("graphics/pokemon/cinderfist/back.png", ".4bpp.lz");
+const u32 gMonShinyPalette_Cinderfist[] = INCGFX_U32("graphics/pokemon/cinderfist/shiny.pal", ".gbapal.lz");
+const u8 gMonIcon_Cinderfist[] = INCGFX_U8("graphics/pokemon/cinderfist/icon.png", ".4bpp");
+const u8 gMonFootprint_Cinderfist[] = INCGFX_U8("graphics/pokemon/cinderfist/footprint.png", ".1bpp");
+
+const u32 gMonStillFrontPic_Verdagale[] = INCGFX_U32("graphics/pokemon/verdagale/front.png", ".4bpp.lz");
+const u32 gMonPalette_Verdagale[] = INCGFX_U32("graphics/pokemon/verdagale/normal.pal", ".gbapal.lz");
+const u32 gMonBackPic_Verdagale[] = INCGFX_U32("graphics/pokemon/verdagale/back.png", ".4bpp.lz");
+const u32 gMonShinyPalette_Verdagale[] = INCGFX_U32("graphics/pokemon/verdagale/shiny.pal", ".gbapal.lz");
+const u8 gMonIcon_Verdagale[] = INCGFX_U8("graphics/pokemon/verdagale/icon.png", ".4bpp");
+const u8 gMonFootprint_Verdagale[] = INCGFX_U8("graphics/pokemon/verdagale/footprint.png", ".1bpp");
+
 const u32 gMonStillFrontPic_Sandslash[] = INCGFX_U32("graphics/pokemon/sandslash/front.png", ".4bpp.lz");
 const u32 gMonPalette_Sandslash[] = INCGFX_U32("graphics/pokemon/sandslash/normal.pal", ".gbapal.lz");
 const u32 gMonBackPic_Sandslash[] = INCGFX_U32("graphics/pokemon/sandslash/back.png", ".4bpp.lz");

@@ -1417,6 +1417,98 @@ static const u8 sPsychoBoostDescription[] = _(
     "Allows a full-power attack,\n"
     "but sharply lowers SP. ATK.");
 
+static const u8 sSaberSlashDescription[] = _(
+    "Slashes with a beam saber.\n"
+    "High critical-hit ratio.");
+
+static const u8 sBusterShotDescription[] = _(
+    "Fires a quick plasma shot\n"
+    "that always strikes first.");
+
+static const u8 sDashStrikeDescription[] = _(
+    "Dashes in at blinding speed\n"
+    "to slash. It never misses.");
+
+static const u8 sSaberComboDescription[] = _(
+    "A 3-hit saber combo. Each\n"
+    "hit is stronger than the last.");
+
+static const u8 sRisingSlashDescription[] = _(
+    "A flaming rising slash.\n"
+    "May leave a burn.");
+
+static const u8 sShieldBoomDescription[] = _(
+    "Throws a spinning shield\n"
+    "that also raises DEFENSE.");
+
+static const u8 sChargeSlashDescription[] = _(
+    "Charges the saber on the 1st\n"
+    "turn and slashes on the 2nd.");
+
+static const u8 sGaleSaberDescription[] = _(
+    "Slashes with sabers of\n"
+    "wind. High critical ratio.");
+
+static const u8 sLeafTempestDescription[] = _(
+    "A storm of razor leaves.\n"
+    "May lower accuracy.");
+
+static const u8 sBurnKnuckleDescription[] = _(
+    "A blazing gauntlet punch.\n"
+    "May leave a burn.");
+
+static const u8 sMagmaCannonDescription[] = _(
+    "Fires blobs of magma from\n"
+    "its fists. May burn.");
+
+static const u8 sFrostLanceDescription[] = _(
+    "Thrusts an icy lance. May\n"
+    "freeze the foe solid.");
+
+static const u8 sTidalSpiralDescription[] = _(
+    "A spiraling torrent that\n"
+    "may lower SPEED.");
+
+static const u8 sShurikenDescription[] = _(
+    "Throws shuriken that hit\n"
+    "2 to 5 times in a row.");
+
+static const u8 sShadowStepDescription[] = _(
+    "Steps out of the shadows\n"
+    "to strike first.");
+
+static const u8 sMirrorBeamDescription[] = _(
+    "A dazzling beam of copied\n"
+    "power. May confuse.");
+
+static const u8 sNovaCannonDescription[] = _(
+    "Fires a blinding blast of\n"
+    "light from its cannon.");
+
+static const u8 sStormSeverDescription[] = _(
+    "Rides a storm to cleave the\n"
+    "foe. High critical ratio.");
+
+static const u8 sInfernoFistDescription[] = _(
+    "An all-out blazing punch.\n"
+    "The user is also hurt.");
+
+static const u8 sFrozenTideDescription[] = _(
+    "A wave of freezing water.\n"
+    "May freeze the foe solid.");
+
+static const u8 sVoidStrikeDescription[] = _(
+    "Strikes from the void. High\n"
+    "critical-hit ratio.");
+
+static const u8 sSeraphRayDescription[] = _(
+    "A holy-looking ray of cold\n"
+    "light. May lower SP. DEF.");
+
+static const u8 sDragonSaberDescription[] = _(
+    "A blazing dragon-power saber\n"
+    "strike. High critical ratio.");
+
 // MOVE_NONE is ignored in this table. Make sure to always subtract 1 before getting the right pointer.
 const u8 *const gMoveDescriptionPointers[MOVES_COUNT - 1] =
 {
@@ -1774,4 +1866,27 @@ const u8 *const gMoveDescriptionPointers[MOVES_COUNT - 1] =
     [MOVE_WATER_PULSE - 1] = sWaterPulseDescription,
     [MOVE_DOOM_DESIRE - 1] = sDoomDesireDescription,
     [MOVE_PSYCHO_BOOST - 1] = sPsychoBoostDescription,
+    [MOVE_SABER_SLASH - 1] = sSaberSlashDescription,
+    [MOVE_BUSTER_SHOT - 1] = sBusterShotDescription,
+    [MOVE_DASH_STRIKE - 1] = sDashStrikeDescription,
+    [MOVE_SABER_COMBO - 1] = sSaberComboDescription,
+    [MOVE_RISING_SLASH - 1] = sRisingSlashDescription,
+    [MOVE_SHIELD_BOOM - 1] = sShieldBoomDescription,
+    [MOVE_CHARGE_SLASH - 1] = sChargeSlashDescription,
+    [MOVE_GALE_SABER - 1] = sGaleSaberDescription,
+    [MOVE_LEAF_TEMPEST - 1] = sLeafTempestDescription,
+    [MOVE_BURN_KNUCKLE - 1] = sBurnKnuckleDescription,
+    [MOVE_MAGMA_CANNON - 1] = sMagmaCannonDescription,
+    [MOVE_FROST_LANCE - 1] = sFrostLanceDescription,
+    [MOVE_TIDAL_SPIRAL - 1] = sTidalSpiralDescription,
+    [MOVE_SHURIKEN - 1] = sShurikenDescription,
+    [MOVE_SHADOW_STEP - 1] = sShadowStepDescription,
+    [MOVE_MIRROR_BEAM - 1] = sMirrorBeamDescription,
+    [MOVE_NOVA_CANNON - 1] = sNovaCannonDescription,
+    [MOVE_STORM_SEVER - 1] = sStormSeverDescription,
+    [MOVE_INFERNO_FIST - 1] = sInfernoFistDescription,
+    [MOVE_FROZEN_TIDE - 1] = sFrozenTideDescription,
+    [MOVE_VOID_STRIKE - 1] = sVoidStrikeDescription,
+    [MOVE_SERAPH_RAY - 1] = sSeraphRayDescription,
+    [MOVE_DRAGON_SABER - 1] = sDragonSaberDescription,
 };

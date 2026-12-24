@@ -1,4 +1,5 @@
 #include "global.h"
+#include "event_object_movement.h"
 #include "main.h"
 #include "battle.h"
 #include "battle_records.h"
@@ -161,8 +162,14 @@ static bool32 CheckLinkErrored(u8 taskId)
 
 static bool32 CheckLinkCanceledBeforeConnection(u8 taskId)
 {
+#if WASM
+    // The player asked over the network said no (src/wasm_presence.c).
+    if ((JOY_NEW(B_BUTTON) || WasmPresenceTakeLinkCancel())
+     && IsLinkConnectionEstablished() == FALSE)
+#else
     if ((JOY_NEW(B_BUTTON))
      && IsLinkConnectionEstablished() == FALSE)
+#endif
     {
         gLinkType = 0;
         gTasks[taskId].func = Task_LinkupFailed;

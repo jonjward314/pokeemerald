@@ -1,0 +1,11 @@
+Saber Combo   /   Signature   /   Escalating
+
+cross_flash.png (32 x 32, 3 frames)
+
+Play saber_slash/arc.png twice in opposing directions before the larger X flashes.
+
+cross_flash — 2 game frames per cel
+60 game frames per second. Read each sheet from top to bottom.
+
+1536 bytes of uncompressed 4bpp tiles for the supplied sheets.
+Reserve another 2048 bytes when using the shared Saber Slash arc.

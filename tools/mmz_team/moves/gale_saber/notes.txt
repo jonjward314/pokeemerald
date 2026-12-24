@@ -1,0 +1,10 @@
+Gale Saber   /   Signature   /   Surgical
+
+wind_crescent.png (32 x 32, 4 frames)
+
+Mirror a second crescent and offset it by two ticks so the two arcs cross.
+
+wind_crescent — 2 game frames per cel
+60 game frames per second. Read each sheet from top to bottom.
+
+2048 bytes of uncompressed 4bpp tiles for the supplied sheets.

@@ -34,6 +34,9 @@
 #include "constants/map_types.h"
 #include "constants/songs.h"
 #include "constants/trainer_hill.h"
+#if WASM
+#include "wasm_holiday.h"
+#endif
 
 static EWRAM_DATA u8 sWildEncounterImmunitySteps = 0;
 static EWRAM_DATA u16 sPrevMetatileBehavior = 0;
@@ -310,6 +313,9 @@ static const u8 *GetInteractedObjectEventScript(struct MapPosition *position, u8
         script = GetObjectEventScriptPointerByObjectEventId(objectEventId);
 
     script = GetRamScript(gSpecialVar_LastTalked, script);
+#if WASM
+    script = WasmHolidayObjectScript(objectEventId, script);
+#endif
     return script;
 }
 
@@ -346,8 +352,13 @@ static const u8 *GetInteractedBackgroundEventScript(struct MapPosition *position
     case 5:
     case 6:
     case BG_EVENT_HIDDEN_ITEM:
+#if NATIVE
+        gSpecialVar_0x8004 = bgEvent->bgUnion.hiddenItem.hiddenItemId + FLAG_HIDDEN_ITEMS_START;
+        gSpecialVar_0x8005 = bgEvent->bgUnion.hiddenItem.item;
+#else
         gSpecialVar_0x8004 = ((u32)bgEvent->bgUnion.script >> 16) + FLAG_HIDDEN_ITEMS_START;
         gSpecialVar_0x8005 = (u32)bgEvent->bgUnion.script;
+#endif
         if (FlagGet(gSpecialVar_0x8004) == TRUE)
             return NULL;
         return EventScript_HiddenItemScript;
@@ -603,6 +614,10 @@ static bool8 TryStartStepCountScript(u16 metatileBehavior)
     }
     if (TryStartMatchCall())
         return TRUE;
+#if WASM
+    if (WasmTryHolidayCall())
+        return TRUE;
+#endif
     return FALSE;
 }
 

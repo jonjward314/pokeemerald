@@ -38,6 +38,9 @@
 #include "field_screen_effect.h"
 #include "data.h"
 #include "constants/battle_frontier.h"
+#if WASM
+#include "wasm_holiday.h"
+#endif
 #include "constants/battle_setup.h"
 #include "constants/event_objects.h"
 #include "constants/game_stat.h"
@@ -601,6 +604,9 @@ void StartRegiBattle(void)
 
 static void CB2_EndWildBattle(void)
 {
+#if WASM
+    WasmHolidayAfterBattle();
+#endif
     CpuFill16(0, (void *)(BG_PLTT), BG_PLTT_SIZE);
     ResetOamRange(0, 128);
 
@@ -1326,6 +1332,9 @@ void BattleSetup_StartTrainerBattle(void)
 
 static void CB2_EndTrainerBattle(void)
 {
+#if WASM
+    WasmHolidayAfterBattle();
+#endif
     if (gTrainerBattleOpponent_A == TRAINER_SECRET_BASE)
     {
         SetMainCallback2(CB2_ReturnToFieldContinueScriptPlayMapMusic);
@@ -1350,6 +1359,9 @@ static void CB2_EndTrainerBattle(void)
 
 static void CB2_EndRematchBattle(void)
 {
+#if WASM
+    WasmHolidayAfterBattle();
+#endif
     if (gTrainerBattleOpponent_A == TRAINER_SECRET_BASE)
     {
         SetMainCallback2(CB2_ReturnToFieldContinueScriptPlayMapMusic);
